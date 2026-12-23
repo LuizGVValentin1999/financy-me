@@ -4,7 +4,7 @@ describe('Auth smoke', () => {
         cy.clearLocalStorage();
     });
 
-    it('responde a pagina de login', () => {
+    it('responde a página de login', () => {
         cy.request('/login').then((response) => {
             expect(response.status).to.eq(200);
             expect(response.body).to.include('Auth\\/Login');

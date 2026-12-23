@@ -49,7 +49,7 @@ const buildRegisterPayload = (options: RegisterUserOptions = {}) => {
 	const suffix = uniqueSuffix();
 
 	return {
-		name: options.name ?? `Usuario E2E ${suffix}`,
+		name: options.name ?? `Usuário E2E ${suffix}`,
 		email: options.email ?? `e2e.${suffix}@financy.test`,
 		password: options.password ?? 'SenhaE2E@123',
 		houseName: options.houseName ?? `Casa E2E ${suffix}`,

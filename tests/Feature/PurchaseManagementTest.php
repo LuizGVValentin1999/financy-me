@@ -80,7 +80,7 @@ test('manual purchase wizard stores purchase notes per item on created entry', f
         'notes' => null,
     ]);
 
-    $purchaseNote = 'Observacao da compra manual para o item';
+    $purchaseNote = 'Observação da compra manual para o item';
 
     $this->actingAs($user)->post(route('purchases.store'), [
         'invoice' => [
@@ -217,7 +217,7 @@ test('destroying purchase reverts stock and removes linked financial entry', fun
     ]);
 
     $product = $user->products()->create([
-        'name' => 'Produto para exclusao',
+        'name' => 'Produto para exclusão',
         'category_id' => null,
         'brand' => null,
         'sku' => null,

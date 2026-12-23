@@ -114,7 +114,7 @@ export default function ProductFormFields({
 
                 <LabeledInputField
                     id={id('minimum_stock')}
-                    label="Estoque minimo"
+                    label="Estoque mínimo"
                     type="number"
                     min="0"
                     step="0.001"
@@ -126,7 +126,7 @@ export default function ProductFormFields({
 
             <LabeledTextAreaField
                 id={id('notes')}
-                label="Observacoes"
+                label="Observações"
                 rows={5}
                 value={data.notes}
                 onChange={(value) => onFieldChange('notes', value)}

@@ -21,7 +21,7 @@ class OperationsController extends Controller
                 '--force' => true,
             ]);
         } catch (Throwable $exception) {
-            Log::error('Falha na rota de operacoes: migrate --force.', [
+            Log::error('Falha na rota de operações: migrate --force.', [
                 'exception' => $exception,
             ]);
 
@@ -29,7 +29,7 @@ class OperationsController extends Controller
                 'ok' => false,
                 'command' => 'migrate --force',
                 'error' => class_basename($exception),
-                'message' => 'Command failed. Check the application logs.',
+                'message' => 'O comando falhou. Veja os logs da aplicação.',
             ], 500);
         }
 
@@ -49,7 +49,7 @@ class OperationsController extends Controller
         try {
             Artisan::call('optimize:clear');
         } catch (Throwable $exception) {
-            Log::error('Falha na rota de operacoes: optimize:clear.', [
+            Log::error('Falha na rota de operações: optimize:clear.', [
                 'exception' => $exception,
             ]);
 
@@ -57,7 +57,7 @@ class OperationsController extends Controller
                 'ok' => false,
                 'command' => 'optimize:clear',
                 'error' => class_basename($exception),
-                'message' => 'Command failed. Check the application logs.',
+                'message' => 'O comando falhou. Veja os logs da aplicação.',
             ], 500);
         }
 
@@ -73,7 +73,7 @@ class OperationsController extends Controller
         if (! config('operations.route_enabled')) {
             return response()->json([
                 'ok' => false,
-                'message' => 'Not found.',
+                'message' => 'Não encontrado.',
             ], 404);
         }
 
@@ -84,7 +84,7 @@ class OperationsController extends Controller
         if ($configuredToken === '' || $requestToken === '' || ! hash_equals($configuredToken, $requestToken)) {
             return response()->json([
                 'ok' => false,
-                'message' => 'Unauthorized.',
+                'message' => 'Não autorizado.',
             ], 403);
         }
 

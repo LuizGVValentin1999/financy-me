@@ -32,7 +32,7 @@ test('stock page lists only stockable products', function () {
     ]);
 
     $user->products()->create([
-        'name' => 'Servico de entrega',
+        'name' => 'Serviço de entrega',
         'category_id' => null,
         'brand' => null,
         'sku' => null,
@@ -92,7 +92,7 @@ test('user cannot withdraw more than current stock', function () {
     $user = User::factory()->create();
 
     $product = $user->products()->create([
-        'name' => 'Feijao',
+        'name' => 'Feijão',
         'category_id' => null,
         'brand' => null,
         'sku' => null,
@@ -120,7 +120,7 @@ test('user cannot withdraw from non stockable product', function () {
     $user = User::factory()->create();
 
     $product = $user->products()->create([
-        'name' => 'Servico de entrega',
+        'name' => 'Serviço de entrega',
         'category_id' => null,
         'brand' => null,
         'sku' => null,

@@ -85,7 +85,7 @@ test('editing a purchase with the same product keeps the stock correct', functio
         'unit_price' => 2,
         'purchased_at' => now()->toDateString(),
         'source' => 'manual',
-        'notes' => 'So mudei a observacao',
+        'notes' => 'Só mudei a observação',
     ])->assertRedirect();
 
     expect((float) $product->fresh()->current_stock)->toBe(5.0);
@@ -414,7 +414,7 @@ test('accounts and categories in use cannot be deleted and bulk ids are validate
         'origin' => 'manual',
         'amount' => 10,
         'moved_at' => now()->toDateString(),
-        'description' => 'Lancamento',
+        'description' => 'Lançamento',
     ]);
 
     $this->actingAs($user)
@@ -510,5 +510,5 @@ test('unexpected nfce import failures show a generic message', function () {
         ->post(route('purchases.import-link'), [
             'receipt_url' => 'https://www.fazenda.pr.gov.br/nfce/qrcode?p=1',
         ])
-        ->assertSessionHas('error', 'Nao foi possivel importar essa NFC-e agora. Tente novamente em alguns minutos.');
+        ->assertSessionHas('error', 'Não foi possível importar essa NFC-e agora. Tente novamente em alguns minutos.');
 });

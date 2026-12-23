@@ -13,7 +13,7 @@ test('operations migrate route rejects invalid token', function () {
         ->assertForbidden()
         ->assertJson([
             'ok' => false,
-            'message' => 'Unauthorized.',
+            'message' => 'Não autorizado.',
         ]);
 });
 
@@ -25,7 +25,7 @@ test('operations migrate route is hidden when disabled', function () {
         ->assertNotFound()
         ->assertJson([
             'ok' => false,
-            'message' => 'Not found.',
+            'message' => 'Não encontrado.',
         ]);
 });
 

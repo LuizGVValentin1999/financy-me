@@ -72,7 +72,7 @@ class CategoryController extends Controller
         // Excluir a categoria tiraria a classificacao dos lancamentos/produtos
         // (FK nullOnDelete) sem aviso: so remove categoria sem uso.
         if ($this->categoriesInUse(collect([$category->id]))->isNotEmpty()) {
-            return back()->with('error', 'Essa categoria possui lancamentos, produtos ou contas fixas vinculados e nao pode ser excluida.');
+            return back()->with('error', 'Essa categoria possui lançamentos, produtos ou contas fixas vinculados e não pode ser excluída.');
         }
 
         $category->delete();
@@ -97,8 +97,8 @@ class CategoryController extends Controller
             return back()->with(
                 'error',
                 $blocked === 1
-                    ? '1 categoria selecionada possui lancamentos, produtos ou contas fixas e nao pode ser excluida.'
-                    : "{$blocked} categorias selecionadas possuem lancamentos, produtos ou contas fixas e nao podem ser excluidas.",
+                    ? '1 categoria selecionada possui lançamentos, produtos ou contas fixas e não pode ser excluída.'
+                    : "{$blocked} categorias selecionadas possuem lançamentos, produtos ou contas fixas e não podem ser excluídas.",
             );
         }
 

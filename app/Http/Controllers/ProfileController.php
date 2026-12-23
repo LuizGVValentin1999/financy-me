@@ -104,7 +104,7 @@ class ProfileController extends Controller
 
         if (! $house) {
             return Redirect::route('profile.edit')
-                ->with('error', 'Nenhuma casa ativa encontrada para exclusao.');
+                ->with('error', 'Nenhuma casa ativa encontrada para exclusão.');
         }
 
         $membership = $user->houses()
@@ -118,7 +118,7 @@ class ProfileController extends Controller
 
         if ($house->users()->count() !== 1) {
             return Redirect::route('profile.edit')
-                ->with('error', 'A casa ativa so pode ser excluida quando apenas o seu usuario estiver vinculado a ela.');
+                ->with('error', 'A casa ativa só pode ser excluída quando apenas o seu usuário estiver vinculado a ela.');
         }
 
         $this->ensureNotSoleAdminOfSharedHouse($user);
@@ -154,7 +154,7 @@ class ProfileController extends Controller
         if ($house) {
             throw ValidationException::withMessages([
                 'password' => sprintf(
-                    'Voce e o unico administrador da casa "%s", que tem outros membros. Torne outro membro administrador ou saia da casa antes de excluir a conta.',
+                    'Você é o único administrador da casa "%s", que tem outros membros. Torne outro membro administrador ou saia da casa antes de excluir a conta.',
                     $house->name,
                 ),
             ]);

@@ -86,7 +86,7 @@ export default function InvoicesIndex({ stats, invoices, pagination }: InvoicesP
                             Notas fiscais
                         </p>
                         <h1 className="mt-2 text-4xl font-semibold text-slate-900">
-                            Historico das NFC-e fiscais.
+                            Histórico das NFC-e importadas.
                         </h1>
                         <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
                             Consulte estabelecimento, itens, valor bruto,
@@ -134,7 +134,7 @@ export default function InvoicesIndex({ stats, invoices, pagination }: InvoicesP
 
                 <SectionCard
                     title="Notas registradas"
-                    description="Cada card mostra o resumo da nota e os itens que foram lancados."
+                    description="Cada card mostra o resumo da nota e os itens que foram lançados."
                 >
                     {invoices.length > 0 ? (
                         <div className="space-y-4">
@@ -242,7 +242,7 @@ export default function InvoicesIndex({ stats, invoices, pagination }: InvoicesP
                                                         rel="noreferrer"
                                                         className="mt-3 inline-flex text-sm font-semibold text-[#1e7a8a]"
                                                     >
-                                                        Abrir consulta publica
+                                                        Abrir consulta pública
                                                     </a>
                                                 )}
                                             </div>
@@ -259,7 +259,7 @@ export default function InvoicesIndex({ stats, invoices, pagination }: InvoicesP
                                                             Quantidade
                                                         </th>
                                                         <th className="pb-4">
-                                                            Unitario
+                                                            Unitário
                                                         </th>
                                                         <th className="pb-4">
                                                             Total
@@ -415,7 +415,7 @@ export default function InvoicesIndex({ stats, invoices, pagination }: InvoicesP
                                             }
                                             className="inline-flex items-center rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition disabled:cursor-not-allowed disabled:opacity-40"
                                         >
-                                            Proxima
+                                            Próxima
                                         </button>
                                     </div>
                                 </div>

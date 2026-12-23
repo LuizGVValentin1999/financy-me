@@ -31,7 +31,7 @@ export default function GroupingToolbar({
                         { value: 'none', label: 'Sem agrupamento' },
                         { value: 'product', label: 'Agrupar por produto' },
                         { value: 'source', label: 'Agrupar por origem' },
-                        { value: 'invoice_reference', label: 'Agrupar por referencia' },
+                        { value: 'invoice_reference', label: 'Agrupar por referência' },
                         { value: 'date', label: 'Agrupar por data' },
                     ]}
                 />

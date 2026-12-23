@@ -35,9 +35,13 @@ class BankController extends Controller
     ) {
     }
 
+    /** @var array<string, string> categorias do Pluggy em português */
+    private array $categoryNames = [];
+
     public function index(Request $request, PluggyClient $client): Response
     {
         $house = $request->user()->getCurrentHouse();
+        $this->categoryNames = $client->cachedCategoryNames();
 
         $pending = $house->bankTransactions()
             ->where('status', BankTransaction::STATUS_PENDING)
@@ -279,7 +283,9 @@ class BankController extends Controller
             'amount' => (float) $transaction->amount,
             'transacted_at' => $transaction->transacted_at?->toDateString(),
             'description' => $transaction->description,
-            'external_category' => $transaction->external_category,
+            'external_category' => $transaction->external_category
+                ? ($this->categoryNames[$transaction->external_category] ?? $transaction->external_category)
+                : null,
             'is_transfer' => $this->reconciliation->isTransfer($transaction),
             'installment_number' => $transaction->installment_number,
             'total_installments' => $transaction->total_installments,

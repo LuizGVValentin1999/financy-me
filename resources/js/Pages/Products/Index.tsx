@@ -286,7 +286,7 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
             ),
         },
         {
-            title: 'Minimo',
+            title: 'Mínimo',
             dataIndex: 'minimum_stock',
             key: 'minimum_stock',
             align: 'right',
@@ -309,12 +309,12 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
             render: (value: string | null) => formatDate(value),
         },
         {
-            title: 'Observacoes',
+            title: 'Observações',
             dataIndex: 'notes',
             key: 'notes',
             ellipsis: true,
-            render: (value: string | null) => value || 'Sem observacoes.',
-            ...getTextFilter('notes', 'Filtrar observacoes'),
+            render: (value: string | null) => value || 'Sem observações.',
+            ...getTextFilter('notes', 'Filtrar observações'),
         },
     ];
 
@@ -340,7 +340,7 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
 
             <SectionCard
                 title="Produtos cadastrados"
-                description={`${products.length} itens no catalogo atual.`}
+                description={`${products.length} itens no catálogo atual.`}
                 actions={
                     selectedRowKeys.length > 0 ? (
                         <DangerButton type="button" onClick={deleteSelectedProducts}>
@@ -428,7 +428,7 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
                                                 tone={lowStock ? 'danger' : 'default'}
                                             />
                                             <ResponsiveCardField
-                                                label="Minimo:"
+                                                label="Mínimo:"
                                                 value={`${formatQuantity(record.minimum_stock)} ${record.unit}`}
                                             />
                                             <ResponsiveCardField
@@ -436,8 +436,8 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
                                                 value={formatDate(record.last_purchase_at)}
                                             />
                                             <ResponsiveCardField
-                                                label="Observacoes:"
-                                                value={record.notes || 'Sem observacoes.'}
+                                                label="Observações:"
+                                                value={record.notes || 'Sem observações.'}
                                                 colSpan={2}
                                             />
                                         </ResponsiveCardFields>
@@ -458,8 +458,8 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
                 errors={editErrors}
                 onFieldChange={(field, value) => setEditData(field as keyof typeof editData, value as never)}
                 title="Editar produto"
-                description="Ajuste os dados do produto sem perder o historico de compras."
-                saveLabel="Salvar alteracoes"
+                description="Ajuste os dados do produto sem perder o histórico de compras."
+                saveLabel="Salvar alterações"
                 categories={categories}
                 units={units}
                 onDelete={deleteEditingProduct}
@@ -475,7 +475,7 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
                 errors={errors}
                 onFieldChange={(field, value) => setData(field as keyof typeof data, value as never)}
                 title="Novo produto"
-                description="Estoque inicial fica em zero e passa a crescer conforme voce registra compras."
+                description="Estoque inicial fica em zero e passa a crescer conforme você registra compras."
                 saveLabel="Criar produto"
                 categories={categories}
                 units={units}

@@ -184,8 +184,8 @@ class ProductController extends Controller
             return back()->with(
                 'error',
                 $blocked === 1
-                    ? '1 produto selecionado possui compras registradas e nao pode ser excluido.'
-                    : "{$blocked} produtos selecionados possuem compras registradas e nao podem ser excluidos.",
+                    ? '1 produto selecionado possui compras registradas e não pode ser excluído.'
+                    : "{$blocked} produtos selecionados possuem compras registradas e não podem ser excluídos.",
             );
         }
 

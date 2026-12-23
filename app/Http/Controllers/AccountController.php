@@ -70,7 +70,7 @@ class AccountController extends Controller
         // Excluir a conta deixaria os lancamentos sem conta (FK nullOnDelete) e
         // bagunçaria os saldos: so remove conta sem movimentacao.
         if ($this->accountsInUse(collect([$account->id]))->isNotEmpty()) {
-            return back()->with('error', 'Essa conta possui lancamentos, compras ou contas fixas vinculadas e nao pode ser excluida.');
+            return back()->with('error', 'Essa conta possui lançamentos, compras ou contas fixas vinculadas e não pode ser excluída.');
         }
 
         $account->delete();
@@ -95,8 +95,8 @@ class AccountController extends Controller
             return back()->with(
                 'error',
                 $blocked === 1
-                    ? '1 conta selecionada possui lancamentos, compras ou contas fixas e nao pode ser excluida.'
-                    : "{$blocked} contas selecionadas possuem lancamentos, compras ou contas fixas e nao podem ser excluidas.",
+                    ? '1 conta selecionada possui lançamentos, compras ou contas fixas e não pode ser excluída.'
+                    : "{$blocked} contas selecionadas possuem lançamentos, compras ou contas fixas e não podem ser excluídas.",
             );
         }
 

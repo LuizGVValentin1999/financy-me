@@ -16,7 +16,7 @@ export default function ResponsiveDateRangePicker({
     className,
     format = 'DD/MM/YYYY',
     size = 'large',
-    placeholder = ['De', 'Ate'],
+    placeholder = ['De', 'Até'],
 }: ResponsiveDateRangePickerProps) {
     const screens = Grid.useBreakpoint();
     const isMobile = !screens.sm;

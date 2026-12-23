@@ -300,7 +300,7 @@ export default function PurchaseHistoryTable({
             sorter: (a, b) => String(a.invoice_reference ?? '').localeCompare(String(b.invoice_reference ?? '')),
             render: (_: unknown, record) =>
                 record.isGroup && groupBy !== 'invoice_reference' ? '--' : record.invoice_reference || '--',
-            ...getTextFilter('invoice_reference', 'Filtrar por referencia'),
+            ...getTextFilter('invoice_reference', 'Filtrar por referência'),
         },
         {
             title: 'Quantidade',
@@ -312,7 +312,7 @@ export default function PurchaseHistoryTable({
                 record.isGroup ? formatQuantity(record.quantity) : `${formatQuantity(record.quantity)} ${record.unit ?? 'un'}`,
         },
         {
-            title: 'Unitario',
+            title: 'Unitário',
             dataIndex: 'unit_price',
             key: 'unit_price',
             align: 'right',
@@ -330,12 +330,12 @@ export default function PurchaseHistoryTable({
             ),
         },
         {
-            title: 'Observacoes',
+            title: 'Observações',
             dataIndex: 'notes',
             key: 'notes',
             ellipsis: true,
-            render: (_: unknown, record) => record.notes || 'Sem observacoes.',
-            ...getTextFilter('notes', 'Filtrar observacoes'),
+            render: (_: unknown, record) => record.notes || 'Sem observações.',
+            ...getTextFilter('notes', 'Filtrar observações'),
         },
         {
             title: 'Conta',
@@ -550,7 +550,7 @@ export default function PurchaseHistoryTable({
                                                                 colSpan={2}
                                                             />
                                                             <ResponsiveCardField
-                                                                value={entry.notes || 'Sem observacoes.'}
+                                                                value={entry.notes || 'Sem observações.'}
                                                                 colSpan={2}
                                                             />
                                                         </ResponsiveCardFields>
@@ -616,8 +616,8 @@ export default function PurchaseHistoryTable({
                                             value={entry.invoice_reference || '--'}
                                         />
                                         <ResponsiveCardField
-                                            label="Observacoes:"
-                                            value={entry.notes || 'Sem observacoes.'}
+                                            label="Observações:"
+                                            value={entry.notes || 'Sem observações.'}
                                         />
                                     </ResponsiveCardFields>
                                 </button>

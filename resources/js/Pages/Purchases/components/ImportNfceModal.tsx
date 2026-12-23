@@ -40,7 +40,7 @@ export default function ImportNfceModal({
             processing={processing}
             sectionLabel="Compras"
             title="Importar compra da NFC-e"
-            description="Cole o link publico da SEFAZ do Parana ou leia o QR Code da nota. O sistema busca os itens, monta um rascunho e voce classifica cada produto antes de confirmar."
+            description="Cole o link público da SEFAZ do Paraná ou leia o QR Code da nota. O sistema busca os itens, monta um rascunho e você classifica cada produto antes de confirmar."
             saveLabel="Buscar nota"
             maxWidth="xl"
         >
@@ -60,7 +60,7 @@ export default function ImportNfceModal({
                             mode === 'link' ? 'text-slate-200' : 'text-slate-500'
                         }`}
                     >
-                        Use o endereco publico da SEFAZ.
+                        Use o endereço público da SEFAZ.
                     </p>
                 </button>
 
@@ -98,7 +98,7 @@ export default function ImportNfceModal({
             />
 
             <div className="rounded-[24px] bg-[#f8f4ec] px-4 py-4 text-sm text-slate-600">
-                Suporte inicial para consulta publica da NFC-e do Parana.
+                Suporte inicial para consulta pública da NFC-e do Paraná.
             </div>
         </FormEntityModal>
     );

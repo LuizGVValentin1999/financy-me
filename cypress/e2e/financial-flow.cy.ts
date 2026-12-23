@@ -1,6 +1,6 @@
 describe('Financial flow', () => {
-    it('cria, edita e exclui um lancamento manual', () => {
-        const baseName = `Lancamento E2E ${Date.now()}`;
+    it('cria, edita e exclui um lançamento manual', () => {
+        const baseName = `Lançamento E2E ${Date.now()}`;
         const updatedName = `${baseName} atualizado`;
 
         const withinModal = (title: string, callback: () => void) => {
@@ -58,7 +58,7 @@ describe('Financial flow', () => {
         cy.contains('tr', updatedName, { timeout: 10000 }).should('not.exist');
     });
 
-    it('mantem a mesma data exibida para conta e lancamento manual', () => {
+    it('mantém a mesma data exibida para conta e lançamento manual', () => {
         const dateLabel = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium' }).format(new Date());
         const accountName = `Conta Data E2E ${Date.now()}`;
         const accountCode = `DT-${Date.now()}`;

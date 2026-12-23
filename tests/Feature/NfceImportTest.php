@@ -3,7 +3,7 @@
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
 
-test('user can import nfce from parana public link and review items', function () {
+test('user can import nfce from paraná public link and review items', function () {
     $user = User::factory()->create();
     $receiptUrl = 'https://www.fazenda.pr.gov.br/nfce/qrcode?p=41260376189406004628651260003094931004085409|2|1|1|32D7052D8E169C149194A35193D5187134762527';
 
@@ -119,7 +119,7 @@ test('user can confirm imported nfce and create products and purchase entries', 
                 [
                     'include' => true,
                     'product_id' => '',
-                    'product_name' => 'Feijao Preto',
+                    'product_name' => 'Feijão Preto',
                     'type' => 'stockable',
                     'quantity' => '2',
                     'unit' => 'un',
@@ -151,7 +151,7 @@ test('user can confirm imported nfce and create products and purchase entries', 
     expect($user->purchaseInvoices()->count())->toBe(1);
     expect((float) $user->products()->where('name', 'Arroz Tipo 1')->firstOrFail()->current_stock)
         ->toBe(1.0);
-    expect((float) $user->products()->where('name', 'Feijao Preto')->firstOrFail()->current_stock)
+    expect((float) $user->products()->where('name', 'Feijão Preto')->firstOrFail()->current_stock)
         ->toBe(2.0);
 
     $invoice = $user->purchaseInvoices()->firstOrFail();
@@ -308,7 +308,7 @@ test('user can view imported purchase invoices with totals and items', function 
             [
                 'include' => true,
                 'product_id' => '',
-                'product_name' => 'Feijao Preto',
+                'product_name' => 'Feijão Preto',
                 'type' => 'stockable',
                 'quantity' => '2',
                 'unit' => 'un',
@@ -350,7 +350,7 @@ test('user can view imported purchase invoices with totals and items', function 
         ->all();
 
     expect($itemNames)->toContain('Arroz Tipo 1');
-    expect($itemNames)->toContain('Feijao Preto');
+    expect($itemNames)->toContain('Feijão Preto');
 });
 
 test('imported nfce creates a single financial launch per invoice when account is selected', function () {
@@ -395,7 +395,7 @@ test('imported nfce creates a single financial launch per invoice when account i
             [
                 'include' => true,
                 'product_id' => '',
-                'product_name' => 'Feijao Preto',
+                'product_name' => 'Feijão Preto',
                 'type' => 'stockable',
                 'quantity' => '2',
                 'unit' => 'un',
@@ -484,7 +484,7 @@ test('imported nfce can split payment across accounts with installment interest'
             [
                 'include' => true,
                 'product_id' => '',
-                'product_name' => 'Feijao Preto',
+                'product_name' => 'Feijão Preto',
                 'type' => 'stockable',
                 'quantity' => '2',
                 'unit' => 'un',
@@ -576,7 +576,7 @@ test('imported nfce rejects confirmation when payment principal sum differs from
             [
                 'include' => true,
                 'product_id' => '',
-                'product_name' => 'Feijao Preto',
+                'product_name' => 'Feijão Preto',
                 'type' => 'stockable',
                 'quantity' => '2',
                 'unit' => 'un',
@@ -652,7 +652,7 @@ test('user can delete imported invoice and remove generated purchases and financ
             [
                 'include' => true,
                 'product_id' => '',
-                'product_name' => 'Feijao Preto',
+                'product_name' => 'Feijão Preto',
                 'type' => 'stockable',
                 'quantity' => '2',
                 'unit' => 'un',
@@ -691,5 +691,5 @@ test('user can delete imported invoice and remove generated purchases and financ
     expect($user->purchaseEntries()->count())->toBe(0);
     expect($user->financialEntries()->count())->toBe(0);
     expect((float) $user->products()->where('name', 'Arroz Tipo 1')->firstOrFail()->current_stock)->toBe(0.0);
-    expect((float) $user->products()->where('name', 'Feijao Preto')->firstOrFail()->current_stock)->toBe(0.0);
+    expect((float) $user->products()->where('name', 'Feijão Preto')->firstOrFail()->current_stock)->toBe(0.0);
 });

@@ -72,7 +72,7 @@ export default function CreateHouseModal({
                     error={errors.code}
                 />
                 <p className="mt-1 text-xs text-slate-500">
-                    Código único para entrar nesta casa. Apenas letras, numeros, hífen e underscore.
+                    Código único para entrar nesta casa. Apenas letras, números, hífen e underscore.
                 </p>
             </div>
 
@@ -87,7 +87,7 @@ export default function CreateHouseModal({
                         house_password: value,
                     })
                 }
-                placeholder="Minimo 6 caracteres"
+                placeholder="Mínimo 6 caracteres"
                 error={errors.house_password}
             />
 

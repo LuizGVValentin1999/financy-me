@@ -2,7 +2,7 @@ describe('Purchase flow', () => {
     it('cria produto e registra compra manual', () => {
         const productName = `Produto Compra E2E ${Date.now()}`;
         const productSku = `COMPRA-E2E-${Date.now()}`;
-        const purchaseItemNotes = `Observacao item compra E2E ${Date.now()}`;
+        const purchaseItemNotes = `Observação item compra E2E ${Date.now()}`;
 
         cy.registerAndLogin();
 
@@ -25,7 +25,7 @@ describe('Purchase flow', () => {
         cy.contains('Erro ao criar compra').should('not.exist');
     });
 
-    it('atualiza o nome do produto em compras apos editar no catalogo e revisitar a tela no mobile', () => {
+    it('atualiza o nome do produto em compras após editar no catálogo e revisitar a tela no mobile', () => {
         const suffix = Date.now();
         const productName = `Produto Cache Mobile ${suffix}`;
         const updatedProductName = `Produto Mobile Atualizado ${suffix}`;
@@ -55,7 +55,7 @@ describe('Purchase flow', () => {
             .should('be.visible')
             .clear({ force: true })
             .type(updatedProductName, { force: true });
-        cy.contains('button', 'Salvar alteracoes').click({ force: true });
+        cy.contains('button', 'Salvar alterações').click({ force: true });
         cy.wait('@updateProduct')
             .its('response.statusCode')
             .should('be.oneOf', [200, 302, 303]);

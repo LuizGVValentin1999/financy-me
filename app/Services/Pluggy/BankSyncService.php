@@ -53,6 +53,13 @@ class BankSyncService
             throw $exception;
         }
 
+        // Tradução das categorias para a tela; se falhar, mostra o nome original.
+        try {
+            $this->client->refreshCategoryNames();
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+
         $status = data_get($item, 'status');
 
         $connection->forceFill([

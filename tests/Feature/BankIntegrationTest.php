@@ -32,6 +32,11 @@ function fakePluggy(array $bankTransactions = [], array $cardTransactions = []):
                 ['id' => 'acc-card', 'type' => 'CREDIT', 'subtype' => 'CREDIT_CARD', 'name' => 'Cartão', 'balance' => 300],
             ],
         ]),
+        'api.pluggy.test/categories*' => Http::response([
+            'results' => [
+                ['id' => '08000000', 'description' => 'Shopping', 'descriptionTranslated' => 'Compras'],
+            ],
+        ]),
         'api.pluggy.test/v2/transactions*' => function ($request) use ($bankTransactions, $cardTransactions) {
             $data = $request->data();
 
@@ -336,4 +341,17 @@ test('the sync command runs for every connection', function () {
     $this->artisan('bank:sync')->assertSuccessful();
 
     expect(BankTransaction::query()->withoutGlobalScopes()->count())->toBe(1);
+});
+
+test('pluggy categories are shown in portuguese', function () {
+    fakePluggy(bankTransactions: [pluggyTransaction('t-1', -10)]);
+
+    $user = User::factory()->create();
+    connectBank($user);
+
+    expect(BankTransaction::query()->firstOrFail()->external_category)->toBe('Shopping');
+
+    $this->actingAs($user)
+        ->get(route('bank.index'))
+        ->assertInertia(fn ($page) => $page->where('pending.0.external_category', 'Compras'));
 });

@@ -168,7 +168,7 @@ export default function ImportPreviewSection({
 
     useDependencyErrorNotification(errors, {
         dependencyPatterns: [/^payments\./, /account_id$/],
-        customMessage: 'Revise o pagamento e os campos obrigatorios antes de importar.',
+        customMessage: 'Revise o pagamento e os campos obrigatórios antes de importar.',
     });
 
     useEffect(() => {
@@ -256,7 +256,7 @@ export default function ImportPreviewSection({
 
     const clearDraft = () => {
         modal.confirm({
-            title: 'Confirmar exclusao',
+            title: 'Confirmar exclusão',
             content: 'Excluir rascunho da importação?',
             okText: 'Sim',
             cancelText: 'Não',
@@ -399,7 +399,7 @@ export default function ImportPreviewSection({
                                 <p className="text-[10px] uppercase tracking-[0.2em] text-slate-400 sm:text-sm sm:tracking-[0.24em]">Importação de NFC-e</p>
                                 <h2 className="mt-1 text-xl font-semibold text-slate-900 sm:mt-2 sm:text-3xl">Revisar nota fiscal</h2>
                                 <p className="mt-1 hidden text-sm leading-5 text-slate-500 sm:mt-2 sm:block sm:leading-6">
-                                    Defina o pagamento, revise cada item em sequencia e importe a nota no final.
+                                    Defina o pagamento, revise cada item em sequência e importe a nota no final.
                                 </p>
                             </div>
 
@@ -856,7 +856,7 @@ export default function ImportPreviewSection({
                 errors={categoryModalErrors}
                 onFieldChange={(field, value) => setCategoryModalData((current) => ({ ...current, [field]: value }))}
                 title="Nova categoria"
-                description="Crie uma categoria sem sair da revisao da NFC-e."
+                description="Crie uma categoria sem sair da revisão da NFC-e."
                 saveLabel="Criar categoria"
                 idPrefix="import_category"
             />

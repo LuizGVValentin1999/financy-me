@@ -39,7 +39,7 @@ test('authenticated user can create category product and purchase entries', func
             'purchased_at' => now()->toDateString(),
             'source' => 'manual',
             'invoice_reference' => 'NF-123',
-            'notes' => 'Compra do mes',
+            'notes' => 'Compra do mês',
         ])
         ->assertRedirect();
 
@@ -68,7 +68,7 @@ test('dashboard shows registered inventory information', function () {
         'type' => 'stockable',
         'minimum_stock' => 2,
         'current_stock' => 3,
-        'notes' => 'Uso diario',
+        'notes' => 'Uso diário',
     ]);
 
     $user->purchaseEntries()->create([
@@ -94,21 +94,21 @@ test('dashboard includes entries created on the selected end date even when stor
 
     $category = $user->categories()->create([
         'code' => 'CAT-SERV',
-        'name' => 'Servicos',
+        'name' => 'Serviços',
         'color' => '#0F766E',
-        'description' => 'Servicos recorrentes',
+        'description' => 'Serviços recorrentes',
     ]);
 
     $account = $user->accounts()->create([
         'code' => 'ACC-SERV',
-        'name' => 'Conta servicos',
+        'name' => 'Conta serviços',
         'initial_balance' => 200,
         'initial_balance_date' => '2026-04-01',
     ]);
 
     $product = $user->products()->create([
         'category_id' => $category->id,
-        'name' => 'Servico de limpeza',
+        'name' => 'Serviço de limpeza',
         'brand' => null,
         'sku' => null,
         'unit' => 'un',
@@ -127,7 +127,7 @@ test('dashboard includes entries created on the selected end date even when stor
         'purchased_at' => '2026-04-01 00:00:00',
         'source' => 'manual',
         'invoice_reference' => 'NF-SERV-001',
-        'notes' => 'Servico de limpeza mensal',
+        'notes' => 'Serviço de limpeza mensal',
     ]);
 
     $entry->financialEntries()->create([
@@ -138,7 +138,7 @@ test('dashboard includes entries created on the selected end date even when stor
         'origin' => 'manual_purchase',
         'amount' => 30,
         'moved_at' => '2026-04-01 00:00:00',
-        'description' => 'Compra: Servico de limpeza',
+        'description' => 'Compra: Serviço de limpeza',
     ]);
 
     $this->actingAs($user)
@@ -151,7 +151,7 @@ test('dashboard includes entries created on the selected end date even when stor
             ->component('Dashboard')
             ->where('stats.entries_count', 1)
             ->where('stats.period_spent', 30)
-            ->where('entries.0.product_name', 'Servico de limpeza')
+            ->where('entries.0.product_name', 'Serviço de limpeza')
         );
 });
 
@@ -193,7 +193,7 @@ test('dashboard returns stock consumption and account movement data for the filt
         'purchased_at' => '2026-04-02 09:00:00',
         'source' => 'manual',
         'invoice_reference' => 'NF-ARROZ-1',
-        'notes' => 'Compra do mes',
+        'notes' => 'Compra do mês',
     ]);
 
     $user->stockMovements()->create([

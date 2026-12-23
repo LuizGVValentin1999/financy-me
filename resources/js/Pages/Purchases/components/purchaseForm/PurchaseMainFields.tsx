@@ -99,7 +99,7 @@ export default function PurchaseMainFields({
                 </div>
 
                 <div>
-                    <InputLabel htmlFor="unit_price" value="Preco unitario" />
+                    <InputLabel htmlFor="unit_price" value="Preço unitário" />
                     <input
                         id="unit_price"
                         type="number"
@@ -147,7 +147,7 @@ export default function PurchaseMainFields({
             </div>
 
             <div>
-                <InputLabel htmlFor="invoice_reference" value="Referencia da nota" />
+                <InputLabel htmlFor="invoice_reference" value="Referência da nota" />
                 <input
                     id="invoice_reference"
                     type="text"
@@ -159,7 +159,7 @@ export default function PurchaseMainFields({
             </div>
 
             <div>
-                <InputLabel htmlFor="notes" value="Observacoes" />
+                <InputLabel htmlFor="notes" value="Observações" />
                 <textarea
                     id="notes"
                     rows={5}

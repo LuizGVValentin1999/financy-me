@@ -155,22 +155,22 @@ test('product quick store returns json and product deletion rules are enforced',
     $quickStoreResponse = $this->actingAs($user)
         ->postJson(route('products.quick-store'), [
             'category_id' => $category->id,
-            'name' => 'Produto rapido',
+            'name' => 'Produto rápido',
             'unit' => 'un',
             'type' => 'stockable',
         ]);
 
     $quickStoreResponse
         ->assertCreated()
-        ->assertJsonPath('product.name', 'Produto rapido')
+        ->assertJsonPath('product.name', 'Produto rápido')
         ->assertJsonPath('product.unit', 'un');
 
-    $quickProduct = Product::query()->where('name', 'Produto rapido')->firstOrFail();
+    $quickProduct = Product::query()->where('name', 'Produto rápido')->firstOrFail();
 
     $this->actingAs($user)
         ->patch(route('products.update', $quickProduct), [
             'category_id' => $category->id,
-            'name' => 'Produto rapido editado',
+            'name' => 'Produto rápido editado',
             'brand' => 'Marca X',
             'sku' => 'SKU-X',
             'unit' => 'kg',
@@ -180,7 +180,7 @@ test('product quick store returns json and product deletion rules are enforced',
         ])
         ->assertRedirect();
 
-    expect($quickProduct->fresh()->name)->toBe('Produto rapido editado');
+    expect($quickProduct->fresh()->name)->toBe('Produto rápido editado');
     expect($quickProduct->fresh()->unit)->toBe('kg');
 
     $blockedProduct = $user->products()->create([

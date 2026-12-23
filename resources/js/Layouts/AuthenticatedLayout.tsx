@@ -135,7 +135,7 @@ export default function AuthenticatedLayout({
         },
         {
             key: 'dashboard',
-            label: 'Dashboard',
+            label: 'Painel',
             href: route('dashboard'),
             active: route().current('dashboard'),
             icon: LayoutDashboard,

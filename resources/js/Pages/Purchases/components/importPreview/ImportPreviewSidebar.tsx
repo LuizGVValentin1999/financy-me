@@ -32,7 +32,7 @@ export default function ImportPreviewSidebar({
             <div className="grid gap-3 sm:grid-cols-2">
                 <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4">
                     <p className="text-xs uppercase tracking-[0.2em] text-slate-400">
-                        Emissao
+                        Emissão
                     </p>
                     <p className="mt-2 font-semibold text-slate-900">
                         {preview.issued_at_label ?? formatDate(preview.issued_at)}

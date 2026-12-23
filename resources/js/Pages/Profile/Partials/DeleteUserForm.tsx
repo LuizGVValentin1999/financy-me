@@ -68,7 +68,7 @@ export default function DeleteUserForm({
 
                 <p className="mt-1 text-sm text-gray-600">
                     Exclua apenas sua conta ou, se esta casa for somente sua e
-                    voce for administrador, exclua a conta junto com a casa
+                    você for administrador, exclua a conta junto com a casa
                     ativa para limpar os rastros do ambiente.
                 </p>
             </header>
@@ -92,7 +92,7 @@ export default function DeleteUserForm({
 
                     <p className="mt-1 text-sm text-gray-600">
                         {isDeletingHouse
-                            ? 'Essa ação remove sua conta e todos os dados da casa ativa. Ela so funciona quando voce e o único usuario vinculado a essa casa. Informe sua senha para confirmar.'
+                            ? 'Essa ação remove sua conta e todos os dados da casa ativa. Ela só funciona quando você é o único usuário vinculado a essa casa. Informe sua senha para confirmar.'
                             : 'Essa ação remove sua conta permanentemente, junto com as casas em que você é o único membro. Se você for o único administrador de uma casa com outros membros, passe a administração antes. Informe sua senha para confirmar.'}
                     </p>
 

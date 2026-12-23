@@ -43,16 +43,16 @@ class DemoSystemSeeder extends Seeder
                 ['code' => 'CAT-MERCADO', 'name' => 'Mercado', 'color' => '#1F7A8C', 'description' => 'Compras gerais de mercado'],
                 ['code' => 'CAT-LIMPEZA', 'name' => 'Limpeza', 'color' => '#E07A5F', 'description' => 'Itens de limpeza da casa'],
                 ['code' => 'CAT-HORTI', 'name' => 'Hortifruti', 'color' => '#6AA56A', 'description' => 'Frutas e legumes'],
-                ['code' => 'CAT-SERV', 'name' => 'Servicos', 'color' => '#6F8EA8', 'description' => 'Servicos recorrentes e pontuais'],
-                ['code' => 'CAT-TRANS', 'name' => 'Transporte', 'color' => '#C59B5D', 'description' => 'Combustivel e deslocamentos'],
-                ['code' => 'CAT-SAUDE', 'name' => 'Saude', 'color' => '#BE3D2A', 'description' => 'Consultas e farmacia'],
+                ['code' => 'CAT-SERV', 'name' => 'Serviços', 'color' => '#6F8EA8', 'description' => 'Serviços recorrentes e pontuais'],
+                ['code' => 'CAT-TRANS', 'name' => 'Transporte', 'color' => '#C59B5D', 'description' => 'Combustível e deslocamentos'],
+                ['code' => 'CAT-SAUDE', 'name' => 'Saúde', 'color' => '#BE3D2A', 'description' => 'Consultas e farmácia'],
                 ['code' => 'CAT-ASSIN', 'name' => 'Assinaturas', 'color' => '#8B7DB2', 'description' => 'Assinaturas mensais'],
             ])->mapWithKeys(fn (array $payload) => [
                 $payload['code'] => $house->categories()->create($payload),
             ]);
 
             $accounts = collect([
-                ['code' => 'NUBANK', 'name' => 'Cartao Nubank', 'initial_balance' => 1800, 'initial_balance_date' => Carbon::today()->subDays(45)->toDateString()],
+                ['code' => 'NUBANK', 'name' => 'Cartão Nubank', 'initial_balance' => 1800, 'initial_balance_date' => Carbon::today()->subDays(45)->toDateString()],
                 ['code' => 'INTER', 'name' => 'Conta Inter', 'initial_balance' => 950, 'initial_balance_date' => Carbon::today()->subDays(45)->toDateString()],
                 ['code' => 'CAIXA', 'name' => 'Carteira da Casa', 'initial_balance' => 300, 'initial_balance_date' => Carbon::today()->subDays(45)->toDateString()],
                 ['code' => 'MPAGO', 'name' => 'Carteira Mercado Pago', 'initial_balance' => 640, 'initial_balance_date' => Carbon::today()->subDays(45)->toDateString()],
@@ -73,7 +73,7 @@ class DemoSystemSeeder extends Seeder
                 ],
                 [
                     'category' => 'CAT-MERCADO',
-                    'name' => 'Feijao Carioca',
+                    'name' => 'Feijão Carioca',
                     'brand' => 'Da Terra',
                     'sku' => 'FEJ-002',
                     'unit' => 'kg',
@@ -83,13 +83,13 @@ class DemoSystemSeeder extends Seeder
                 ],
                 [
                     'category' => 'CAT-MERCADO',
-                    'name' => 'Cafe Torrado',
+                    'name' => 'Café Torrado',
                     'brand' => 'Serra Alta',
                     'sku' => 'CAF-003',
                     'unit' => 'pct',
                     'type' => 'stockable',
                     'minimum_stock' => 1,
-                    'notes' => 'Cafe de uso diario',
+                    'notes' => 'Café de uso diário',
                 ],
                 [
                     'category' => 'CAT-LIMPEZA',
@@ -103,7 +103,7 @@ class DemoSystemSeeder extends Seeder
                 ],
                 [
                     'category' => 'CAT-LIMPEZA',
-                    'name' => 'Papel Higienico',
+                    'name' => 'Papel Higiênico',
                     'brand' => 'Folha Leve',
                     'sku' => 'PAP-005',
                     'unit' => 'pct',
@@ -119,7 +119,7 @@ class DemoSystemSeeder extends Seeder
                     'unit' => 'kg',
                     'type' => 'stockable',
                     'minimum_stock' => 1,
-                    'notes' => 'Fruta para cafe da manha',
+                    'notes' => 'Fruta para café da manhã',
                 ],
                 [
                     'category' => 'CAT-MERCADO',
@@ -133,13 +133,13 @@ class DemoSystemSeeder extends Seeder
                 ],
                 [
                     'category' => 'CAT-MERCADO',
-                    'name' => 'Macarrao Espaguete',
+                    'name' => 'Macarrão Espaguete',
                     'brand' => 'Massa Nobre',
                     'sku' => 'MAC-008',
                     'unit' => 'pct',
                     'type' => 'stockable',
                     'minimum_stock' => 2,
-                    'notes' => 'Macarrao para refeicoes rapidas',
+                    'notes' => 'Macarrão para refeicoes rapidas',
                 ],
                 [
                     'category' => 'CAT-MERCADO',
@@ -193,13 +193,13 @@ class DemoSystemSeeder extends Seeder
                 ],
                 [
                     'category' => 'CAT-MERCADO',
-                    'name' => 'Acucar Refinado',
+                    'name' => 'Açúcar Refinado',
                     'brand' => 'Doce Dia',
                     'sku' => 'ACU-016',
                     'unit' => 'kg',
                     'type' => 'stockable',
                     'minimum_stock' => 1,
-                    'notes' => 'Uso diario em bebidas e receitas',
+                    'notes' => 'Uso diário em bebidas e receitas',
                 ],
                 [
                     'category' => 'CAT-MERCADO',
@@ -209,7 +209,7 @@ class DemoSystemSeeder extends Seeder
                     'unit' => 'un',
                     'type' => 'stockable',
                     'minimum_stock' => 4,
-                    'notes' => 'Pote individual para cafe da manha',
+                    'notes' => 'Pote individual para café da manhã',
                 ],
                 [
                     'category' => 'CAT-MERCADO',
@@ -223,7 +223,7 @@ class DemoSystemSeeder extends Seeder
                 ],
                 [
                     'category' => 'CAT-LIMPEZA',
-                    'name' => 'Sabao em Po',
+                    'name' => 'Sabão em Po',
                     'brand' => 'Brilho Max',
                     'sku' => 'SAB-012',
                     'unit' => 'un',
@@ -243,7 +243,7 @@ class DemoSystemSeeder extends Seeder
                 ],
                 [
                     'category' => 'CAT-LIMPEZA',
-                    'name' => 'Agua Sanitaria',
+                    'name' => 'Água Sanitária',
                     'brand' => 'Clara',
                     'sku' => 'AGU-019',
                     'unit' => 'un',
@@ -259,7 +259,7 @@ class DemoSystemSeeder extends Seeder
                     'unit' => 'un',
                     'type' => 'stockable',
                     'minimum_stock' => 3,
-                    'notes' => 'Pacote com varias esponjas',
+                    'notes' => 'Pacote com várias esponjas',
                 ],
                 [
                     'category' => 'CAT-SERV',
@@ -269,7 +269,7 @@ class DemoSystemSeeder extends Seeder
                     'unit' => 'un',
                     'type' => 'non_stockable',
                     'minimum_stock' => 0,
-                    'notes' => 'Servico terceirizado',
+                    'notes' => 'Serviço terceirizado',
                 ],
                 [
                     'category' => 'CAT-SERV',
@@ -303,13 +303,13 @@ class DemoSystemSeeder extends Seeder
                 ],
                 [
                     'category' => 'CAT-SERV',
-                    'name' => 'Manutencao do Ar Condicionado',
+                    'name' => 'Manutenção do Ar Condicionado',
                     'brand' => null,
                     'sku' => null,
                     'unit' => 'un',
                     'type' => 'non_stockable',
                     'minimum_stock' => 0,
-                    'notes' => 'Servico eventual de manutencao',
+                    'notes' => 'Serviço eventual de manutenção',
                 ],
                 [
                     'category' => 'CAT-SERV',
@@ -371,24 +371,24 @@ class DemoSystemSeeder extends Seeder
             $today = Carbon::today();
 
             $this->createManualPurchase($house, $products['Arroz Tipo 1'], $accounts['NUBANK'], 3, 28.90, $today->copy()->subDays(24), 'Reposicao do armario');
-            $this->createManualPurchase($house, $products['Feijao Carioca'], $accounts['INTER'], 4, 8.40, $today->copy()->subDays(22), 'Compra mensal de feijao');
-            $this->createManualPurchase($house, $products['Cafe Torrado'], $accounts['NUBANK'], 2, 16.50, $today->copy()->subDays(18), 'Cafe para o mes');
+            $this->createManualPurchase($house, $products['Feijão Carioca'], $accounts['INTER'], 4, 8.40, $today->copy()->subDays(22), 'Compra mensal de feijão');
+            $this->createManualPurchase($house, $products['Café Torrado'], $accounts['NUBANK'], 2, 16.50, $today->copy()->subDays(18), 'Café para o mês');
             $this->createManualPurchase($house, $products['Faxina Quinzenal'], $accounts['INTER'], 1, 180.00, $today->copy()->subDays(14), 'Faxina geral do apartamento');
             $this->createManualPurchase($house, $products['Internet Fibra'], $accounts['NUBANK'], 1, 119.90, $today->copy()->subDays(8), 'Mensalidade da internet');
             $this->createManualPurchase($house, $products['Streaming de Filmes'], $accounts['NUBANK'], 1, 39.90, $today->copy()->subDays(5), 'Assinatura renovada');
             $this->createManualPurchase($house, $products['Banana Prata'], $accounts['CAIXA'], 6, 5.20, $today->copy()->subDays(4), 'Feira do bairro');
             $this->createManualPurchase($house, $products['Consulta Clinica'], $accounts['INTER'], 1, 220.00, $today->copy()->subDays(2), 'Consulta de rotina');
             $this->createManualPurchase($house, $products['Leite Integral'], $accounts['CAIXA'], 8, 5.89, $today->copy()->subDays(17), 'Reposicao da despensa');
-            $this->createManualPurchase($house, $products['Macarrao Espaguete'], $accounts['INTER'], 5, 4.99, $today->copy()->subDays(15), 'Compra do mes');
-            $this->createManualPurchase($house, $products['Sabao em Po'], $accounts['NUBANK'], 2, 18.75, $today->copy()->subDays(12), 'Lavanderia da casa');
+            $this->createManualPurchase($house, $products['Macarrão Espaguete'], $accounts['INTER'], 5, 4.99, $today->copy()->subDays(15), 'Compra do mês');
+            $this->createManualPurchase($house, $products['Sabão em Po'], $accounts['NUBANK'], 2, 18.75, $today->copy()->subDays(12), 'Lavanderia da casa');
             $this->createManualPurchase($house, $products['Gasolina Comum'], $accounts['CAIXA'], 1, 120.00, $today->copy()->subDays(9), 'Abastecimento semanal');
-            $this->createManualPurchase($house, $products['Manutencao do Ar Condicionado'], $accounts['INTER'], 1, 260.00, $today->copy()->subDays(3), 'Limpeza e revisao');
+            $this->createManualPurchase($house, $products['Manutenção do Ar Condicionado'], $accounts['INTER'], 1, 260.00, $today->copy()->subDays(3), 'Limpeza e revisão');
             $this->createManualPurchase($house, $products['Oleo de Soja'], $accounts['MPAGO'], 3, 8.79, $today->copy()->subDays(21), 'Reposicao para cozinhar');
-            $this->createManualPurchase($house, $products['Acucar Refinado'], $accounts['CAIXA'], 2, 5.99, $today->copy()->subDays(19), 'Acucar para cafe e sobremesa');
+            $this->createManualPurchase($house, $products['Açúcar Refinado'], $accounts['CAIXA'], 2, 5.99, $today->copy()->subDays(19), 'Açúcar para café e sobremesa');
             $this->createManualPurchase($house, $products['Queijo Mussarela'], $accounts['NUBANK'], 1.2, 34.90, $today->copy()->subDays(13), 'Frios da semana');
-            $this->createManualPurchase($house, $products['Iogurte Natural'], $accounts['MPAGO'], 10, 3.79, $today->copy()->subDays(11), 'Cafe da manha da semana');
+            $this->createManualPurchase($house, $products['Iogurte Natural'], $accounts['MPAGO'], 10, 3.79, $today->copy()->subDays(11), 'Café da manhã da semana');
             $this->createManualPurchase($house, $products['Cebola Roxa'], $accounts['CAIXA'], 1.6, 7.80, $today->copy()->subDays(10), 'Legumes para a semana');
-            $this->createManualPurchase($house, $products['Agua Sanitaria'], $accounts['INTER'], 2, 6.49, $today->copy()->subDays(7), 'Limpeza pesada do mes');
+            $this->createManualPurchase($house, $products['Água Sanitária'], $accounts['INTER'], 2, 6.49, $today->copy()->subDays(7), 'Limpeza pesada do mês');
             $this->createManualPurchase($house, $products['Esponja Multiuso'], $accounts['CAIXA'], 4, 2.90, $today->copy()->subDays(6), 'Reposicao da cozinha');
             $this->createManualPurchase($house, $products['Academia Mensal'], $accounts['MPAGO'], 1, 109.90, $today->copy()->subDays(5), 'Mensalidade da academia');
             $this->createManualPurchase($house, $products['Transporte por App'], $accounts['NUBANK'], 3, 24.50, $today->copy()->subDays(4), 'Corridas da semana');
@@ -397,7 +397,7 @@ class DemoSystemSeeder extends Seeder
             $invoiceScenarios = [
                 [
                     'account' => 'NUBANK',
-                    'store_name' => 'Supermercado Bom Preco',
+                    'store_name' => 'Supermercado Bom Preço',
                     'cnpj' => '12.345.678/0001-90',
                     'address' => 'Rua Central, 100',
                     'invoice_number' => '45128',
@@ -407,7 +407,7 @@ class DemoSystemSeeder extends Seeder
                     'items' => [
                         ['product' => 'Peito de Frango', 'quantity' => 2.0, 'unit_price' => 18.00, 'notes' => 'Compra da semana'],
                         ['product' => 'Detergente Neutro', 'quantity' => 4, 'unit_price' => 3.50, 'notes' => 'Reposicao da pia'],
-                        ['product' => 'Papel Higienico', 'quantity' => 2, 'unit_price' => 16.00, 'notes' => 'Pacote promocional'],
+                        ['product' => 'Papel Higiênico', 'quantity' => 2, 'unit_price' => 16.00, 'notes' => 'Pacote promocional'],
                     ],
                 ],
                 [
@@ -435,8 +435,8 @@ class DemoSystemSeeder extends Seeder
                     'slug' => 'mercado-vila-nova',
                     'items' => [
                         ['product' => 'Leite Integral', 'quantity' => 12, 'unit_price' => 4.99],
-                        ['product' => 'Cafe Torrado', 'quantity' => 2, 'unit_price' => 15.90],
-                        ['product' => 'Acucar Refinado', 'quantity' => 2, 'unit_price' => 5.49],
+                        ['product' => 'Café Torrado', 'quantity' => 2, 'unit_price' => 15.90],
+                        ['product' => 'Açúcar Refinado', 'quantity' => 2, 'unit_price' => 5.49],
                     ],
                 ],
                 [
@@ -464,9 +464,9 @@ class DemoSystemSeeder extends Seeder
                     'issued_at' => $today->copy()->subDays(20),
                     'slug' => 'casa-da-limpeza',
                     'items' => [
-                        ['product' => 'Sabao em Po', 'quantity' => 1, 'unit_price' => 19.90],
+                        ['product' => 'Sabão em Po', 'quantity' => 1, 'unit_price' => 19.90],
                         ['product' => 'Desinfetante', 'quantity' => 3, 'unit_price' => 7.20],
-                        ['product' => 'Agua Sanitaria', 'quantity' => 2, 'unit_price' => 5.95],
+                        ['product' => 'Água Sanitária', 'quantity' => 2, 'unit_price' => 5.95],
                         ['product' => 'Esponja Multiuso', 'quantity' => 3, 'unit_price' => 2.69],
                     ],
                 ],
@@ -480,7 +480,7 @@ class DemoSystemSeeder extends Seeder
                     'issued_at' => $today->copy()->subDays(18),
                     'slug' => 'emporio-massa-fina',
                     'items' => [
-                        ['product' => 'Macarrao Espaguete', 'quantity' => 6, 'unit_price' => 5.15],
+                        ['product' => 'Macarrão Espaguete', 'quantity' => 6, 'unit_price' => 5.15],
                         ['product' => 'Molho', 'quantity' => 2, 'unit_price' => 8.90, 'new' => true, 'category' => 'CAT-MERCADO', 'unit' => 'un', 'type' => 'stockable'],
                     ],
                 ],
@@ -495,7 +495,7 @@ class DemoSystemSeeder extends Seeder
                     'slug' => 'mercado-da-esquina',
                     'items' => [
                         ['product' => 'Arroz Tipo 1', 'quantity' => 2, 'unit_price' => 29.80],
-                        ['product' => 'Feijao Carioca', 'quantity' => 3, 'unit_price' => 8.90],
+                        ['product' => 'Feijão Carioca', 'quantity' => 3, 'unit_price' => 8.90],
                         ['product' => 'Leite Integral', 'quantity' => 6, 'unit_price' => 5.29],
                         ['product' => 'Oleo de Soja', 'quantity' => 2, 'unit_price' => 8.49],
                     ],
@@ -538,7 +538,7 @@ class DemoSystemSeeder extends Seeder
                     'issued_at' => $today->copy()->subDays(10),
                     'slug' => 'mercantil-central',
                     'items' => [
-                        ['product' => 'Papel Higienico', 'quantity' => 2, 'unit_price' => 18.90],
+                        ['product' => 'Papel Higiênico', 'quantity' => 2, 'unit_price' => 18.90],
                         ['product' => 'Detergente Neutro', 'quantity' => 6, 'unit_price' => 3.90],
                         ['product' => 'Desinfetante', 'quantity' => 2, 'unit_price' => 7.60],
                     ],
@@ -553,7 +553,7 @@ class DemoSystemSeeder extends Seeder
                     'issued_at' => $today->copy()->subDays(8),
                     'slug' => 'mini-mercado-horizonte',
                     'items' => [
-                        ['product' => 'Cafe Torrado', 'quantity' => 1, 'unit_price' => 17.40],
+                        ['product' => 'Café Torrado', 'quantity' => 1, 'unit_price' => 17.40],
                         ['product' => 'Leite Integral', 'quantity' => 10, 'unit_price' => 5.49],
                         ['product' => 'Iogurte Natural', 'quantity' => 8, 'unit_price' => 3.69],
                     ],
@@ -569,9 +569,9 @@ class DemoSystemSeeder extends Seeder
                     'slug' => 'super-loja-popular',
                     'items' => [
                         ['product' => 'Arroz Tipo 1', 'quantity' => 1, 'unit_price' => 31.90],
-                        ['product' => 'Macarrao Espaguete', 'quantity' => 4, 'unit_price' => 4.85],
-                        ['product' => 'Sabao em Po', 'quantity' => 1, 'unit_price' => 20.10],
-                        ['product' => 'Acucar Refinado', 'quantity' => 1, 'unit_price' => 5.79],
+                        ['product' => 'Macarrão Espaguete', 'quantity' => 4, 'unit_price' => 4.85],
+                        ['product' => 'Sabão em Po', 'quantity' => 1, 'unit_price' => 20.10],
+                        ['product' => 'Açúcar Refinado', 'quantity' => 1, 'unit_price' => 5.79],
                     ],
                 ],
                 [
@@ -584,7 +584,7 @@ class DemoSystemSeeder extends Seeder
                     'issued_at' => $today->copy()->subDays(5),
                     'slug' => 'distribuidora-prime',
                     'items' => [
-                        ['product' => 'Papel Higienico', 'quantity' => 3, 'unit_price' => 17.50],
+                        ['product' => 'Papel Higiênico', 'quantity' => 3, 'unit_price' => 17.50],
                         ['product' => 'Detergente Neutro', 'quantity' => 8, 'unit_price' => 3.30],
                         ['product' => 'Esponja Multiuso', 'quantity' => 5, 'unit_price' => 2.30],
                     ],
@@ -614,7 +614,7 @@ class DemoSystemSeeder extends Seeder
                     'issued_at' => $today->copy()->subDays(1),
                     'slug' => 'mercado-familiar',
                     'items' => [
-                        ['product' => 'Feijao Carioca', 'quantity' => 2, 'unit_price' => 9.10],
+                        ['product' => 'Feijão Carioca', 'quantity' => 2, 'unit_price' => 9.10],
                         ['product' => 'Leite Integral', 'quantity' => 8, 'unit_price' => 5.39],
                         ['product' => 'Alho a Granel', 'quantity' => 0.35, 'unit_price' => 24.90],
                         ['product' => 'Queijo Mussarela', 'quantity' => 0.6, 'unit_price' => 36.90],
@@ -672,29 +672,29 @@ class DemoSystemSeeder extends Seeder
             }
 
             $this->createStockOutflow($house, $products['Arroz Tipo 1'], 1.200, $today->copy()->subDays(7), 'Almocos da semana');
-            $this->createStockOutflow($house, $products['Feijao Carioca'], 1.000, $today->copy()->subDays(6), 'Feijao da semana');
-            $this->createStockOutflow($house, $products['Cafe Torrado'], 0.500, $today->copy()->subDays(3), 'Consumo diario');
+            $this->createStockOutflow($house, $products['Feijão Carioca'], 1.000, $today->copy()->subDays(6), 'Feijão da semana');
+            $this->createStockOutflow($house, $products['Café Torrado'], 0.500, $today->copy()->subDays(3), 'Consumo diário');
             $this->createStockOutflow($house, $products['Detergente Neutro'], 1.000, $today->copy()->subDays(2), 'Uso da cozinha');
-            $this->createStockOutflow($house, $products['Banana Prata'], 4.000, $today->copy()->subDays(1), 'Cafe da manha');
-            $this->createStockOutflow($house, $products['Peito de Frango'], 1.000, $today->copy()->subDays(5), 'Jantar da familia');
+            $this->createStockOutflow($house, $products['Banana Prata'], 4.000, $today->copy()->subDays(1), 'Café da manhã');
+            $this->createStockOutflow($house, $products['Peito de Frango'], 1.000, $today->copy()->subDays(5), 'Jantar da família');
             $this->createStockOutflow($house, $products['Leite Integral'], 6.000, $today->copy()->subDays(4), 'Consumo da semana');
-            $this->createStockOutflow($house, $products['Macarrao Espaguete'], 2.000, $today->copy()->subDays(3), 'Almoco de domingo');
+            $this->createStockOutflow($house, $products['Macarrão Espaguete'], 2.000, $today->copy()->subDays(3), 'Almoco de domingo');
             $this->createStockOutflow($house, $products['Tomate Italiano'], 1.500, $today->copy()->subDays(2), 'Salada do dia');
-            $this->createStockOutflow($house, $products['Sabao em Po'], 1.000, $today->copy()->subDays(1), 'Lavagens da semana');
+            $this->createStockOutflow($house, $products['Sabão em Po'], 1.000, $today->copy()->subDays(1), 'Lavagens da semana');
             $this->createStockOutflow($house, $products['Oleo de Soja'], 1.000, $today->copy()->subDays(6), 'Preparos da semana');
-            $this->createStockOutflow($house, $products['Acucar Refinado'], 1.200, $today->copy()->subDays(5), 'Cafe e sobremesas');
+            $this->createStockOutflow($house, $products['Açúcar Refinado'], 1.200, $today->copy()->subDays(5), 'Café e sobremesas');
             $this->createStockOutflow($house, $products['Iogurte Natural'], 8.000, $today->copy()->subDays(4), 'Lanches rapidos');
             $this->createStockOutflow($house, $products['Queijo Mussarela'], 0.800, $today->copy()->subDays(3), 'Sanduiches e pizzas');
             $this->createStockOutflow($house, $products['Cebola Roxa'], 0.900, $today->copy()->subDays(2), 'Refogados da semana');
-            $this->createStockOutflow($house, $products['Agua Sanitaria'], 1.000, $today->copy()->subDays(2), 'Lavagem do quintal');
+            $this->createStockOutflow($house, $products['Água Sanitária'], 1.000, $today->copy()->subDays(2), 'Lavagem do quintal');
             $this->createStockOutflow($house, $products['Esponja Multiuso'], 2.000, $today->copy()->subDays(1), 'Troca das esponjas da pia');
 
-            $this->createFinancialEntry($house, $accounts['INTER'], null, 'inflow', 3500.00, $today->copy()->subDays(20), 'Salario principal');
+            $this->createFinancialEntry($house, $accounts['INTER'], null, 'inflow', 3500.00, $today->copy()->subDays(20), 'Salário principal');
             $this->createFinancialEntry($house, $accounts['NUBANK'], $categories['CAT-MERCADO'], 'inflow', 220.00, $today->copy()->subDays(4), 'Reembolso de compras');
-            $this->createFinancialEntry($house, $accounts['CAIXA'], $categories['CAT-TRANS'], 'outflow', 90.00, $today->copy()->subDays(2), 'Combustivel do carro');
+            $this->createFinancialEntry($house, $accounts['CAIXA'], $categories['CAT-TRANS'], 'outflow', 90.00, $today->copy()->subDays(2), 'Combustível do carro');
             $this->createFinancialEntry($house, $accounts['INTER'], $categories['CAT-SAUDE'], 'outflow', 65.00, $today->copy()->subDays(1), 'Medicamentos');
-            $this->createFinancialEntry($house, $accounts['NUBANK'], $categories['CAT-SERV'], 'inflow', 40.00, $today->copy()->subDays(1), 'Cashback do cartao');
-            $this->createFinancialEntry($house, $accounts['INTER'], null, 'inflow', 850.00, $today->copy()->subDays(11), 'Freelance do mes');
+            $this->createFinancialEntry($house, $accounts['NUBANK'], $categories['CAT-SERV'], 'inflow', 40.00, $today->copy()->subDays(1), 'Cashback do cartão');
+            $this->createFinancialEntry($house, $accounts['INTER'], null, 'inflow', 850.00, $today->copy()->subDays(11), 'Freelance do mês');
             $this->createFinancialEntry($house, $accounts['CAIXA'], $categories['CAT-TRANS'], 'outflow', 45.00, $today->copy()->subDays(8), 'Pedagios e estacionamento');
             $this->createFinancialEntry($house, $accounts['NUBANK'], $categories['CAT-ASSIN'], 'outflow', 24.90, $today->copy()->subDays(7), 'Musica online');
             $this->createFinancialEntry($house, $accounts['INTER'], $categories['CAT-SERV'], 'outflow', 79.90, $today->copy()->subDays(6), 'Recarga de gas');
@@ -706,7 +706,7 @@ class DemoSystemSeeder extends Seeder
             $this->createFinancialEntry($house, $accounts['CAIXA'], $categories['CAT-MERCADO'], 'inflow', 95.00, $today->copy()->subDays(3), 'Rateio do churrasco');
             $this->createFinancialEntry($house, $accounts['MPAGO'], $categories['CAT-ASSIN'], 'outflow', 34.90, $today->copy()->subDays(2), 'Plano de treino online');
             $this->createFinancialEntry($house, $accounts['INTER'], null, 'inflow', 420.00, $today->copy()->subDays(9), 'Venda de itens usados');
-            $this->createFinancialEntry($house, $accounts['CAIXA'], $categories['CAT-SAUDE'], 'outflow', 38.70, $today->copy()->subDays(2), 'Farmacia da semana');
+            $this->createFinancialEntry($house, $accounts['CAIXA'], $categories['CAT-SAUDE'], 'outflow', 38.70, $today->copy()->subDays(2), 'Farmácia da semana');
         });
     }
 

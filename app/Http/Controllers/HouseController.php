@@ -72,7 +72,7 @@ class HouseController extends Controller
         // Mesma mensagem para codigo inexistente e senha errada: nao revela quais codigos existem.
         if (! $house || ! Hash::check($request->password, $house->password)) {
             throw ValidationException::withMessages([
-                'password' => 'Codigo ou senha da casa invalido.',
+                'password' => 'Código ou senha da casa inválido.',
             ]);
         }
 

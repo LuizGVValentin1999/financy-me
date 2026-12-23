@@ -23,7 +23,7 @@ export function buildPurchaseHistoryDataSource(
                           ? 'Nota fiscal'
                           : 'Manual'
                       : groupBy === 'invoice_reference'
-                        ? entry.invoice_reference || 'Sem referencia'
+                        ? entry.invoice_reference || 'Sem referência'
                         : formatDate(entry.purchased_at);
 
             groups[key] ??= [];

@@ -121,13 +121,13 @@ export default function PurchaseFormModal({
                         ? 'Ajuste o produto, a quantidade e os valores. O estoque será recalculado automaticamente.'
                         : 'Pesquise o produto para agilizar o lançamento ou crie um novo sem sair desta tela.'
                 }
-                saveLabel={isEditing ? 'Salvar alteracoes' : 'Registrar compra'}
+                saveLabel={isEditing ? 'Salvar alterações' : 'Registrar compra'}
                 onDelete={onDelete}
                 actions={
                     <FormModalActions
                         onCancel={onClose}
                         onDelete={isEditing ? onDelete : undefined}
-                        saveLabel={isEditing ? 'Salvar alteracoes' : 'Registrar compra'}
+                        saveLabel={isEditing ? 'Salvar alterações' : 'Registrar compra'}
                         saveDisabled={processing}
                     />
                 }

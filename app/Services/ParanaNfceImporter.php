@@ -64,7 +64,7 @@ class ParanaNfceImporter
         $normalizedUrl = $this->normalizeUrl($url);
 
         if (! $this->supports($normalizedUrl)) {
-            throw new NfceImportException('No momento so aceitamos links de NFC-e do portal da SEFAZ do Parana.');
+            throw new NfceImportException('No momento só aceitamos links de NFC-e do portal da SEFAZ do Paraná.');
         }
 
         if (app()->environment('testing')) {
@@ -84,7 +84,7 @@ class ParanaNfceImporter
             ->get($normalizedUrl);
 
         if (! $response->successful()) {
-            throw new NfceImportException('Nao foi possivel consultar esse link da NFC-e agora.');
+            throw new NfceImportException('Não foi possível consultar esse link da NFC-e agora.');
         }
 
         return $this->parseHtml($response->body());
@@ -134,7 +134,7 @@ class ParanaNfceImporter
         $storeName = $this->text($xpath, "//*[@id='u20']");
 
         if ($storeName === null) {
-            throw new NfceImportException('Nao foi possivel identificar o estabelecimento nessa NFC-e.');
+            throw new NfceImportException('Não foi possível identificar o estabelecimento nessa NFC-e.');
         }
 
         $invoiceInfo = $this->text(
@@ -216,7 +216,7 @@ class ParanaNfceImporter
         }
 
         if ($items === []) {
-            throw new NfceImportException('Nao encontramos itens nessa NFC-e.');
+            throw new NfceImportException('Não encontramos itens nessa NFC-e.');
         }
 
         return [

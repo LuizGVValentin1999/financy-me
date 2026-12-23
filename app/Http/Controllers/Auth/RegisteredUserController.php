@@ -59,14 +59,14 @@ class RegisteredUserController extends Controller
 
             if (! $targetHouse || ! Hash::check($housePassword, $targetHouse->password)) {
                 throw ValidationException::withMessages([
-                    'house_password' => 'Codigo ou senha da casa invalido.',
+                    'house_password' => 'Código ou senha da casa inválido.',
                 ]);
             }
         }
 
         if ($houseAction === 'create' && House::query()->where('code', $houseCode)->exists()) {
             throw ValidationException::withMessages([
-                'house_code' => 'Esse codigo de casa ja existe.',
+                'house_code' => 'Esse código de casa já existe.',
             ]);
         }
 
@@ -89,7 +89,7 @@ class RegisteredUserController extends Controller
 
             if ($house === null) {
                 throw ValidationException::withMessages([
-                    'house_code' => 'Casa nao encontrada.',
+                    'house_code' => 'Casa não encontrada.',
                 ]);
             }
 

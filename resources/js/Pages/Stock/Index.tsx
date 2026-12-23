@@ -71,13 +71,13 @@ type OutputSummaryRow = {
 const movementOriginLabel = (origin: StockMovementRow['origin']) => {
     if (origin === 'manual_purchase') return 'Compra manual';
     if (origin === 'invoice_purchase') return 'Compra importada';
-    if (origin === 'manual_withdrawal') return 'Saida manual';
+    if (origin === 'manual_withdrawal') return 'Saída manual';
 
     return origin;
 };
 
 const movementDirectionLabel = (direction: StockMovementRow['direction']) =>
-    direction === 'inflow' ? 'Entrada' : 'Saida';
+    direction === 'inflow' ? 'Entrada' : 'Saída';
 
 const formatMovementMoment = (value: string | null) => {
     if (!value) {

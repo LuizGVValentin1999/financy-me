@@ -43,7 +43,7 @@ export default function QuickProductModal({
             onSubmit={onSubmit}
             processing={processing}
             sectionLabel="Produtos"
-            title="Cadastro rapido de produto"
+            title="Cadastro rápido de produto"
             description="Crie o produto sem sair da compra. Ao salvar, ele será selecionado automaticamente."
             saveLabel="Criar produto"
             maxWidth="xl"

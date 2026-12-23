@@ -125,6 +125,6 @@ class PurchaseInvoiceController extends Controller
         });
         app(HouseDataVersion::class)->bump((int) $house->id);
 
-        return back()->with('success', 'Nota fiscal excluida com sucesso.');
+        return back()->with('success', 'Nota fiscal excluída com sucesso.');
     }
 }

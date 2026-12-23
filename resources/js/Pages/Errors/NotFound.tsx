@@ -1,6 +1,6 @@
 import PrimaryButton from '@/Components/PrimaryButton';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, router } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 
 export default function NotFound() {
     return (
@@ -22,8 +22,11 @@ export default function NotFound() {
                 </p>
 
                 <div className="mt-6 flex flex-wrap gap-3">
-                    <PrimaryButton type="button" onClick={() => router.visit(route('dashboard'))}>
-                        Ir para Dashboard
+                    <PrimaryButton
+                        type="button"
+                        onClick={() => router.visit(route('dashboard'))}
+                    >
+                        Ir para o painel
                     </PrimaryButton>
                 </div>
             </div>

@@ -1,5 +1,5 @@
 describe('NFC-e import flow', () => {
-    it('oferece a opcao de escanear QR Code na modal de importacao', () => {
+    it('oferece a opção de escanear QR Code na modal de importação', () => {
         cy.registerAndLogin();
         cy.visit('/purchases');
 
@@ -27,6 +27,6 @@ describe('NFC-e import flow', () => {
             .its('response.statusCode')
             .should('be.oneOf', [200, 302, 303, 422]);
 
-        cy.contains('Informe um link HTTP ou HTTPS valido da NFC-e.').should('be.visible');
+        cy.contains('Informe um link HTTP ou HTTPS válido da NFC-e.').should('be.visible');
     });
 });

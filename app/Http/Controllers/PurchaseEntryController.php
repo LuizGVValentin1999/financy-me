@@ -27,7 +27,7 @@ class PurchaseEntryController extends Controller
 {
     private const IMPORT_SESSION_KEY = 'purchase_import_preview';
     private const IMPORT_DISCOUNT_PRODUCT_NAME = 'Desconto da nota';
-    private const DUPLICATE_INVOICE_MESSAGE = 'Essa NFC-e ja foi importada nesta casa. Confira em Notas fiscais.';
+    private const DUPLICATE_INVOICE_MESSAGE = 'Essa NFC-e já foi importada nesta casa. Confira em Notas fiscais.';
 
     public function index(Request $request): Response
     {
@@ -253,7 +253,7 @@ class PurchaseEntryController extends Controller
                 ) {
                     $validator->errors()->add(
                         "payments.$paymentIndex.installments",
-                        'Informe no minimo 2 parcelas.',
+                        'Informe no mínimo 2 parcelas.',
                     );
                 }
 
@@ -396,7 +396,7 @@ class PurchaseEntryController extends Controller
 
         if (! preg_match('/^https?:\/\//i', trim($validated['receipt_url']))) {
             return back()->withErrors([
-                'receipt_url' => 'Informe um link HTTP ou HTTPS valido da NFC-e.',
+                'receipt_url' => 'Informe um link HTTP ou HTTPS válido da NFC-e.',
             ]);
         }
 
@@ -409,7 +409,7 @@ class PurchaseEntryController extends Controller
                 'exception' => $exception,
             ]);
 
-            return back()->with('error', 'Nao foi possivel importar essa NFC-e agora. Tente novamente em alguns minutos.');
+            return back()->with('error', 'Não foi possível importar essa NFC-e agora. Tente novamente em alguns minutos.');
         }
 
         $preview['items'] = $this->appendDiscountItem($preview);
@@ -422,7 +422,7 @@ class PurchaseEntryController extends Controller
 
         return redirect()
             ->route('purchases.index')
-            ->with('success', 'NFC-e importada. Revise os itens e confirme a classificacao.');
+            ->with('success', 'NFC-e importada. Revise os itens e confirme a classificação.');
     }
 
     public function confirmImported(
@@ -432,7 +432,7 @@ class PurchaseEntryController extends Controller
         $preview = $request->session()->get(self::IMPORT_SESSION_KEY);
 
         if (! is_array($preview) || ! isset($preview['items'], $preview['token'])) {
-            return back()->with('error', 'A importacao da NFC-e expirou. Importe o link novamente.');
+            return back()->with('error', 'A importação da NFC-e expirou. Importe o link novamente.');
         }
 
         $house = $request->user()->getCurrentHouse();
@@ -475,7 +475,7 @@ class PurchaseEntryController extends Controller
             'payments.*.installment_amount' => ['nullable', 'numeric', 'gt:0'],
         ])->after(function ($validator) use ($request, $preview) {
             if ($request->string('token')->toString() !== $preview['token']) {
-                $validator->errors()->add('token', 'A revisao dessa importacao ficou desatualizada.');
+                $validator->errors()->add('token', 'A revisão dessa importação ficou desatualizada.');
             }
 
             $includedItems = 0;
@@ -495,7 +495,7 @@ class PurchaseEntryController extends Controller
                 ) {
                     $validator->errors()->add(
                         "payments.$paymentIndex.installments",
-                        'Informe no minimo 2 parcelas.',
+                        'Informe no mínimo 2 parcelas.',
                     );
                 }
 
@@ -694,7 +694,7 @@ class PurchaseEntryController extends Controller
                             'Importado via NFC-e de %s. Item: %s%s',
                             $preview['store_name'],
                             $previewItem['name'],
-                            ! empty($previewItem['code']) ? ' (codigo '.$previewItem['code'].')' : '',
+                            ! empty($previewItem['code']) ? ' (código '.$previewItem['code'].')' : '',
                         ),
                     ]);
 
@@ -719,14 +719,14 @@ class PurchaseEntryController extends Controller
 
         return redirect()
             ->route('purchases.index')
-            ->with('success', 'NFC-e confirmada e compras lancadas no estoque.');
+            ->with('success', 'NFC-e confirmada e compras lançadas no estoque.');
     }
 
     public function clearImported(Request $request): RedirectResponse
     {
         $request->session()->forget(self::IMPORT_SESSION_KEY);
 
-        return back()->with('success', 'Rascunho da importacao removido.');
+        return back()->with('success', 'Rascunho da importação removido.');
     }
 
     public function destroy(Request $request, PurchaseEntry $purchaseEntry): RedirectResponse
@@ -900,7 +900,7 @@ class PurchaseEntryController extends Controller
             'minimum_stock' => $type === 'stockable' ? round($minimumStock, 3) : 0,
             'current_stock' => 0,
             'is_active' => true,
-            'notes' => $notes ?: 'Criado automaticamente pela importacao da NFC-e.',
+            'notes' => $notes ?: 'Criado automaticamente pela importação da NFC-e.',
         ]);
     }
 
@@ -933,7 +933,7 @@ class PurchaseEntryController extends Controller
             'minimum_stock' => $type === 'stockable' ? round($minimumStock, 3) : 0,
             'current_stock' => 0,
             'is_active' => true,
-            'notes' => $notes ?: 'Criado durante um lancamento manual.',
+            'notes' => $notes ?: 'Criado durante um lançamento manual.',
         ]);
     }
 

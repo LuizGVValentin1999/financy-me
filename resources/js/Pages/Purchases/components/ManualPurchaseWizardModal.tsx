@@ -267,7 +267,7 @@ export default function ManualPurchaseWizardModal({
 
     useDependencyErrorNotification(errors, {
         dependencyPatterns: [/^payments\./, /^invoice\./, /^items\./],
-        customMessage: 'Revise os dados obrigatorios antes de registrar a compra.',
+        customMessage: 'Revise os dados obrigatórios antes de registrar a compra.',
     });
 
     useEffect(() => {
@@ -624,7 +624,7 @@ export default function ManualPurchaseWizardModal({
                     <div>
                         <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Etapa {currentStep + 1} de {totalSteps}</p>
                         <p className="mt-2 text-base font-semibold text-slate-900 sm:text-lg">Produto da compra</p>
-                        <p className="mt-1 text-sm text-slate-500">Adicione um produto por vez e defina os dados necessarios antes de seguir.</p>
+                        <p className="mt-1 text-sm text-slate-500">Adicione um produto por vez e defina os dados necessários antes de seguir.</p>
                     </div>
 
                     <div className="rounded-full bg-[#eef7f7] px-3 py-1.5 text-xs font-semibold text-slate-700 sm:px-4 sm:py-2 sm:text-sm">
@@ -669,7 +669,7 @@ export default function ManualPurchaseWizardModal({
                         </div>
 
                         <div>
-                            <InputLabel htmlFor={`manual_item_${currentItemIndex}_unit_price`} value="Preco unitario" />
+                            <InputLabel htmlFor={`manual_item_${currentItemIndex}_unit_price`} value="Preço unitário" />
                             <input
                                 id={`manual_item_${currentItemIndex}_unit_price`}
                                 type="number"
@@ -684,7 +684,7 @@ export default function ManualPurchaseWizardModal({
                     </div>
 
                     <div className="mt-4">
-                        <InputLabel htmlFor={`manual_item_${currentItemIndex}_purchase_notes`} value="Observacoes da compra" />
+                        <InputLabel htmlFor={`manual_item_${currentItemIndex}_purchase_notes`} value="Observações da compra" />
                         <textarea
                             id={`manual_item_${currentItemIndex}_purchase_notes`}
                             rows={3}

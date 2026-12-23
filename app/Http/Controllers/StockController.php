@@ -116,13 +116,13 @@ class StockController extends Controller
                 ->findOrFail($validated['product_id']);
 
             if ($product->type !== 'stockable') {
-                return 'Somente produtos estocaveis podem ter retirada.';
+                return 'Somente produtos estocáveis podem ter retirada.';
             }
 
             $currentStock = (float) $product->current_stock;
 
             if ($quantity > $currentStock) {
-                return 'A quantidade de retirada nao pode ser maior que o estoque atual.';
+                return 'A quantidade de retirada não pode ser maior que o estoque atual.';
             }
 
             $product->update([

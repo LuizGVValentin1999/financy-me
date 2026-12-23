@@ -24,11 +24,11 @@ describe('Full app journey', () => {
             .should('contain.text', expectedText);
     };
 
-    it('cobre cadastro, operacao, filtros e exclusao de conta do usuario', () => {
+    it('cobre cadastro, operação, filtros e exclusão de conta do usuário', () => {
         const suffix = Date.now();
         const password = 'SenhaE2E@123';
         const credentials = {
-            name: `Usuario Jornada ${suffix}`,
+            name: `Usuário Jornada ${suffix}`,
             email: `jornada.${suffix}@financy.test`,
             password,
             houseName: `Casa Jornada ${suffix}`,
@@ -36,13 +36,13 @@ describe('Full app journey', () => {
             housePassword: 'casa123456',
         };
         const marketCategory = `Mercado E2E ${suffix}`;
-        const servicesCategory = `Servicos E2E ${suffix}`;
+        const servicesCategory = `Serviços E2E ${suffix}`;
         const accountAName = `Conta A ${suffix}`;
         const accountBName = `Conta B ${suffix}`;
         const accountACode = `CTA-A-${suffix}`;
         const accountBCode = `CTA-B-${suffix}`;
-        const serviceName = `Servico de limpeza ${suffix}`;
-        const quickServiceName = `Servico avulso ${suffix}`;
+        const serviceName = `Serviço de limpeza ${suffix}`;
+        const quickServiceName = `Serviço avulso ${suffix}`;
 
         cy.registerAndLogin(credentials);
 

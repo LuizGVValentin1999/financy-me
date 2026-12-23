@@ -83,7 +83,7 @@ export default function ImportPreviewItemCard({
                         )}
                         {!isIncluded && (
                             <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-700">
-                                Excluido do lançamento
+                                Excluído do lançamento
                             </span>
                         )}
                         {isIncluded && hasExistingProduct && (
@@ -280,11 +280,11 @@ export default function ImportPreviewItemCard({
                                 options={[
                                     {
                                         value: 'stockable',
-                                        label: 'Estocavel',
+                                        label: 'Estocável',
                                     },
                                     {
                                         value: 'non_stockable',
-                                        label: 'Não estocavel',
+                                        label: 'Não estocável',
                                     },
                                 ]}
                             />

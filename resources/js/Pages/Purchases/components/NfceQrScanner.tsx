@@ -72,7 +72,7 @@ export default function NfceQrScanner({
             if (!extractedUrl) {
                 setStatus('error');
                 setScannerMessage(
-                    'O QR Code lido não contem um link HTTP/HTTPS valido da NFC-e.',
+                    'O QR Code lido não contém um link HTTP/HTTPS válido da NFC-e.',
                 );
                 stopScanning();
 
@@ -209,7 +209,7 @@ export default function NfceQrScanner({
                 if (!decoded?.data) {
                     setStatus('error');
                     setScannerMessage(
-                        'Não encontramos um QR Code valido nessa imagem. Tente outra foto ou use a câmera.',
+                        'Não encontramos um QR Code válido nessa imagem. Tente outra foto ou use a câmera.',
                     );
                     event.target.value = '';
 
@@ -268,7 +268,7 @@ export default function NfceQrScanner({
                               : status === 'success'
                                 ? 'QR lido'
                                 : status === 'error'
-                                  ? 'Scanner indisponivel'
+                                  ? 'Scanner indisponível'
                                   : 'Scanner pronto'}
                     </div>
                 </div>
@@ -282,7 +282,7 @@ export default function NfceQrScanner({
                     <div className="space-y-2">
                         <p className="text-sm font-medium text-slate-700">{scannerMessage}</p>
                         <p className="text-sm text-slate-500">
-                            Se preferir, voce pode enviar uma foto do QR Code ou continuar colando o
+                            Se preferir, você pode enviar uma foto do QR Code ou continuar colando o
                             link manualmente.
                         </p>
                     </div>

@@ -40,7 +40,7 @@ export default function Login({
                     Entrar na sua casa digital.
                 </h2>
                 <p className="mt-3 max-w-md text-sm leading-6 text-slate-500">
-                    Use seu email para acessar o painel de estoque e financas.
+                    Use seu e-mail para acessar o painel de estoque e finanças.
                 </p>
 
                 <div className="mt-5 rounded-2xl border border-slate-200 bg-[#f8f4ec] px-4 py-3 text-sm text-slate-600">
@@ -56,7 +56,7 @@ export default function Login({
 
             <form noValidate onSubmit={submit} className="mt-8 space-y-5">
                 <div>
-                    <InputLabel htmlFor="email" value="Email" />
+                    <InputLabel htmlFor="email" value="E-mail" />
 
                     <TextInput
                         id="email"

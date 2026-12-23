@@ -58,7 +58,7 @@ export default function InstallAppShortcut({ className = '' }: { className?: str
 
     const handleInstall = async () => {
         if (isInstalled) {
-            message.info('O app já esta instalado neste dispositivo.');
+            message.info('O app já está instalado neste dispositivo.');
             return;
         }
 
@@ -67,9 +67,9 @@ export default function InstallAppShortcut({ className = '' }: { className?: str
             const choiceResult = await deferredPrompt.userChoice;
 
             if (choiceResult.outcome === 'accepted') {
-                message.success('Instalacao iniciada com sucesso!');
+                message.success('Instalação iniciada com sucesso!');
             } else {
-                message.info('Instalacao cancelada.');
+                message.info('Instalação cancelada.');
             }
 
             setDeferredPrompt(null);
@@ -77,11 +77,11 @@ export default function InstallAppShortcut({ className = '' }: { className?: str
         }
 
         if (isIos) {
-            message.info('No iPhone: toque em Compartilhar e depois em Adicionar a Tela de Inicio.');
+            message.info('No iPhone: toque em Compartilhar e depois em Adicionar à Tela de Início.');
             return;
         }
 
-        message.info('Use o menu do navegador e escolha Instalar app ou Adicionar a tela inicial.');
+        message.info('Use o menu do navegador e escolha Instalar app ou Adicionar à tela inicial.');
     };
 
     return (
