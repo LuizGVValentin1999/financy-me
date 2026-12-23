@@ -31,6 +31,7 @@ class UpdateCategoryRequest extends FormRequest
                 'string',
                 'max:50',
                 Rule::unique('categories')
+                    ->where('house_id', $houseId)
                     ->ignore($this->route('category')),
             ],
             'name' => [
@@ -42,6 +43,8 @@ class UpdateCategoryRequest extends FormRequest
                     ->ignore($this->route('category')),
             ],
             'color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            // Orçamento mensal opcional (vazio = sem orçamento).
+            'monthly_budget' => ['nullable', 'numeric', 'gt:0', 'max:9999999999'],
             'description' => ['nullable', 'string', 'max:1000'],
         ];
     }

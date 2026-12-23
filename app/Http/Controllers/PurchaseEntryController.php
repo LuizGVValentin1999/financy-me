@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\NfceImportException;
 use App\Http\Requests\StorePurchaseEntryRequest;
 use App\Models\Product;
 use App\Models\PurchaseEntry;
@@ -11,10 +12,13 @@ use App\Services\ParanaNfceImporter;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Throwable;
@@ -23,6 +27,7 @@ class PurchaseEntryController extends Controller
 {
     private const IMPORT_SESSION_KEY = 'purchase_import_preview';
     private const IMPORT_DISCOUNT_PRODUCT_NAME = 'Desconto da nota';
+    private const DUPLICATE_INVOICE_MESSAGE = 'Essa NFC-e ja foi importada nesta casa. Confira em Notas fiscais.';
 
     public function index(Request $request): Response
     {
@@ -111,11 +116,7 @@ class PurchaseEntryController extends Controller
 
             $this->syncPurchaseFinancialEntry($house->id, $purchaseEntry);
 
-            if ($product->type === 'stockable') {
-                $product->update([
-                    'current_stock' => (float) $product->current_stock + (float) $validated['quantity'],
-                ]);
-            }
+            $this->adjustProductStock($product->id, (float) $validated['quantity']);
         });
         app(HouseDataVersion::class)->bump((int) $house->id);
 
@@ -132,18 +133,14 @@ class PurchaseEntryController extends Controller
         $validated = $request->validated();
 
         DB::transaction(function () use ($house, $purchaseEntry, $validated) {
-            $previousProduct = $purchaseEntry->product;
             $nextProduct = $house->products()
                 ->findOrFail($validated['product_id']);
 
-            if ($previousProduct && $previousProduct->type === 'stockable') {
-                $previousProduct->update([
-                    'current_stock' => max(
-                        0,
-                        (float) $previousProduct->current_stock - (float) $purchaseEntry->quantity,
-                    ),
-                ]);
-            }
+            $this->adjustProductStock($purchaseEntry->product_id, -(float) $purchaseEntry->quantity);
+
+            $invoice = $purchaseEntry->purchaseInvoice;
+            $invoiceOwnsOutflows = $invoice && $this->invoiceOutflows($invoice)->exists();
+            $previousItemsTotal = $invoice ? $this->invoiceItemsTotal($invoice) : 0.0;
 
             $totalAmount = round(
                 (float) $validated['quantity'] * (float) $validated['unit_price'],
@@ -152,16 +149,18 @@ class PurchaseEntryController extends Controller
 
             $purchaseEntry->update([
                 ...$validated,
+                // Itens de nota com parcelas/pagamentos proprios nao geram saida por item.
+                'account_id' => $invoiceOwnsOutflows ? null : ($validated['account_id'] ?? null),
                 'total_amount' => $totalAmount,
             ]);
 
             $this->syncPurchaseFinancialEntry($house->id, $purchaseEntry);
 
-            if ($nextProduct->type === 'stockable') {
-                $nextProduct->update([
-                    'current_stock' => (float) $nextProduct->current_stock + (float) $validated['quantity'],
-                ]);
+            if ($invoice) {
+                $this->rebalanceInvoiceAfterItemChange($invoice, $previousItemsTotal);
             }
+
+            $this->adjustProductStock($nextProduct->id, (float) $validated['quantity']);
         });
         app(HouseDataVersion::class)->bump((int) $house->id);
 
@@ -178,7 +177,12 @@ class PurchaseEntryController extends Controller
             'invoice.cnpj' => ['nullable', 'string', 'max:255'],
             'invoice.invoice_number' => ['nullable', 'string', 'max:255'],
             'invoice.series' => ['nullable', 'string', 'max:255'],
-            'invoice.access_key' => ['nullable', 'string', 'max:255'],
+            'invoice.access_key' => [
+                'nullable',
+                'string',
+                'max:255',
+                Rule::unique('purchase_invoices', 'access_key')->where('house_id', $house->id),
+            ],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => [
                 'nullable',
@@ -355,11 +359,7 @@ class PurchaseEntryController extends Controller
 
                 $createdEntries[] = $purchaseEntry;
 
-                if ($product->type === 'stockable') {
-                    $product->update([
-                        'current_stock' => (float) $product->current_stock + $quantity,
-                    ]);
-                }
+                $this->adjustProductStock($product->id, $quantity);
             }
 
             if ($invoice) {
@@ -402,8 +402,14 @@ class PurchaseEntryController extends Controller
 
         try {
             $preview = $importer->import($validated['receipt_url']);
-        } catch (Throwable $exception) {
+        } catch (NfceImportException $exception) {
             return back()->with('error', $exception->getMessage());
+        } catch (Throwable $exception) {
+            Log::warning('Falha ao importar NFC-e pelo link.', [
+                'exception' => $exception,
+            ]);
+
+            return back()->with('error', 'Nao foi possivel importar essa NFC-e agora. Tente novamente em alguns minutos.');
         }
 
         $preview['items'] = $this->appendDiscountItem($preview);
@@ -583,125 +589,130 @@ class PurchaseEntryController extends Controller
 
         $validated = $validator->validate();
 
-        DB::transaction(function () use ($house, $preview, $validated, $importer) {
-            $invoice = $this->createImportedInvoice($house, $preview);
+        try {
+            DB::transaction(function () use ($house, $preview, $validated, $importer) {
+                $this->ensureInvoiceNotImported($house->id, $preview['access_key'] ?? null);
 
-            foreach (array_values($preview['items']) as $index => $previewItem) {
-                $payload = $validated['items'][$index];
+                $invoice = $this->createImportedInvoice($house, $preview);
 
-                if (! $payload['include']) {
-                    continue;
-                }
+                foreach (array_values($preview['items']) as $index => $previewItem) {
+                    $payload = $validated['items'][$index];
 
-                $isDiscountItem = (bool) ($previewItem['is_discount'] ?? false);
-                $selectedType = $isDiscountItem
-                    ? 'non_stockable'
-                    : (($payload['type'] ?? null) ?: 'stockable');
-                $unit = $isDiscountItem
-                    ? 'un'
-                    : (($payload['unit'] ?? null) ?: $importer->normalizeUnit($previewItem['unit'] ?? null));
+                    if (! $payload['include']) {
+                        continue;
+                    }
 
-                $totalAmount = round(
-                    (float) ($previewItem['total_amount']
-                        ?? ((float) $previewItem['quantity'] * (float) $previewItem['unit_price'])),
-                    2,
-                );
+                    $isDiscountItem = (bool) ($previewItem['is_discount'] ?? false);
+                    $selectedType = $isDiscountItem
+                        ? 'non_stockable'
+                        : (($payload['type'] ?? null) ?: 'stockable');
+                    $unit = $isDiscountItem
+                        ? 'un'
+                        : (($payload['unit'] ?? null) ?: $importer->normalizeUnit($previewItem['unit'] ?? null));
 
-                if ($isDiscountItem) {
-                    continue;
-                }
-
-                $product = ! empty($payload['product_id'])
-                    ? $house->products()->findOrFail($payload['product_id'])
-                    : $this->firstOrCreateImportedProduct(
-                        $house,
-                        trim($payload['product_name']),
-                        $payload['category_id'] ?? null,
-                        $payload['brand'] ?? null,
-                        $payload['sku'] ?? ($previewItem['code'] ?? null),
-                        $unit,
-                        $selectedType,
-                        (float) ($payload['minimum_stock'] ?? 0),
-                        $payload['notes'] ?? null,
+                    $totalAmount = round(
+                        (float) ($previewItem['total_amount']
+                            ?? ((float) $previewItem['quantity'] * (float) $previewItem['unit_price'])),
+                        2,
                     );
 
-                if (
-                    ! empty($payload['category_id'])
-                    && $product->category_id !== (int) $payload['category_id']
-                ) {
-                    $product->update([
-                        'category_id' => $payload['category_id'],
+                    if ($isDiscountItem) {
+                        continue;
+                    }
+
+                    $product = ! empty($payload['product_id'])
+                        ? $house->products()->findOrFail($payload['product_id'])
+                        : $this->firstOrCreateImportedProduct(
+                            $house,
+                            trim($payload['product_name']),
+                            $payload['category_id'] ?? null,
+                            $payload['brand'] ?? null,
+                            $payload['sku'] ?? ($previewItem['code'] ?? null),
+                            $unit,
+                            $selectedType,
+                            (float) ($payload['minimum_stock'] ?? 0),
+                            $payload['notes'] ?? null,
+                        );
+
+                    if (
+                        ! empty($payload['category_id'])
+                        && $product->category_id !== (int) $payload['category_id']
+                    ) {
+                        $product->update([
+                            'category_id' => $payload['category_id'],
+                        ]);
+                    }
+
+                    if ($product->unit !== $unit) {
+                        $product->update([
+                            'unit' => $unit,
+                        ]);
+                    }
+
+                    if (! empty($payload['brand']) && $product->brand !== $payload['brand']) {
+                        $product->update([
+                            'brand' => $payload['brand'],
+                        ]);
+                    }
+
+                    if (! empty($payload['sku']) && $product->sku !== $payload['sku']) {
+                        $product->update([
+                            'sku' => $payload['sku'],
+                        ]);
+                    }
+
+                    if (
+                        isset($payload['minimum_stock'])
+                        && $product->type === 'stockable'
+                        && (float) $product->minimum_stock !== (float) $payload['minimum_stock']
+                    ) {
+                        $product->update([
+                            'minimum_stock' => round((float) $payload['minimum_stock'], 3),
+                        ]);
+                    }
+
+                    if (! empty($payload['notes']) && $product->notes !== $payload['notes']) {
+                        $product->update([
+                            'notes' => $payload['notes'],
+                        ]);
+                    }
+
+                    $quantity = round((float) $payload['quantity'], 3);
+                    $unitPrice = $quantity > 0 ? round($totalAmount / $quantity, 2) : 0.0;
+
+                    $purchaseEntry = $house->purchaseEntries()->create([
+                        'product_id' => $product->id,
+                        'purchase_invoice_id' => $invoice->id,
+                        'account_id' => null,
+                        'quantity' => $quantity,
+                        'unit_price' => $unitPrice,
+                        'total_amount' => $totalAmount,
+                        'purchased_at' => $preview['issued_at'] ?? now()->toDateString(),
+                        'source' => 'invoice',
+                        'invoice_reference' => $preview['access_key'] ?? $preview['invoice_number'],
+                        'notes' => sprintf(
+                            'Importado via NFC-e de %s. Item: %s%s',
+                            $preview['store_name'],
+                            $previewItem['name'],
+                            ! empty($previewItem['code']) ? ' (codigo '.$previewItem['code'].')' : '',
+                        ),
                     ]);
+
+                    $this->adjustProductStock($product->id, (float) $purchaseEntry->quantity);
                 }
 
-                if ($product->unit !== $unit) {
-                    $product->update([
-                        'unit' => $unit,
-                    ]);
-                }
-
-                if (! empty($payload['brand']) && $product->brand !== $payload['brand']) {
-                    $product->update([
-                        'brand' => $payload['brand'],
-                    ]);
-                }
-
-                if (! empty($payload['sku']) && $product->sku !== $payload['sku']) {
-                    $product->update([
-                        'sku' => $payload['sku'],
-                    ]);
-                }
-
-                if (
-                    isset($payload['minimum_stock'])
-                    && $product->type === 'stockable'
-                    && (float) $product->minimum_stock !== (float) $payload['minimum_stock']
-                ) {
-                    $product->update([
-                        'minimum_stock' => round((float) $payload['minimum_stock'], 3),
-                    ]);
-                }
-
-                if (! empty($payload['notes']) && $product->notes !== $payload['notes']) {
-                    $product->update([
-                        'notes' => $payload['notes'],
-                    ]);
-                }
-
-                $quantity = round((float) $payload['quantity'], 3);
-                $unitPrice = $quantity > 0 ? round($totalAmount / $quantity, 2) : 0.0;
-
-                $purchaseEntry = $house->purchaseEntries()->create([
-                    'product_id' => $product->id,
-                    'purchase_invoice_id' => $invoice->id,
-                    'account_id' => null,
-                    'quantity' => $quantity,
-                    'unit_price' => $unitPrice,
-                    'total_amount' => $totalAmount,
-                    'purchased_at' => $preview['issued_at'] ?? now()->toDateString(),
-                    'source' => 'invoice',
-                    'invoice_reference' => $preview['access_key'] ?? $preview['invoice_number'],
-                    'notes' => sprintf(
-                        'Importado via NFC-e de %s. Item: %s%s',
-                        $preview['store_name'],
-                        $previewItem['name'],
-                        ! empty($previewItem['code']) ? ' (codigo '.$previewItem['code'].')' : '',
-                    ),
-                ]);
-
-                if ($product->type === 'stockable') {
-                    $product->update([
-                        'current_stock' => (float) $product->current_stock + (float) $purchaseEntry->quantity,
-                    ]);
-                }
-            }
-
-            $this->syncImportedInvoiceFinancialEntry(
-                $house->id,
-                $invoice,
-                $validated['payments'],
-            );
-        });
+                $this->syncImportedInvoiceFinancialEntry(
+                    $house->id,
+                    $invoice,
+                    $validated['payments'],
+                );
+            });
+        } catch (UniqueConstraintViolationException) {
+            // Dois envios simultaneos da mesma nota: o indice unico barra o segundo.
+            throw ValidationException::withMessages([
+                'token' => self::DUPLICATE_INVOICE_MESSAGE,
+            ]);
+        }
         app(HouseDataVersion::class)->bump((int) $house->id);
 
         $request->session()->forget(self::IMPORT_SESSION_KEY);
@@ -724,20 +735,7 @@ class PurchaseEntryController extends Controller
         abort_unless($purchaseEntry->house_id === $house->id, 404);
 
         DB::transaction(function () use ($purchaseEntry) {
-            $product = $purchaseEntry->product;
-
-            if ($product && $product->type === 'stockable') {
-                $product->update([
-                    'current_stock' => max(
-                        0,
-                        (float) $product->current_stock - (float) $purchaseEntry->quantity,
-                    ),
-                ]);
-            }
-
-            $purchaseEntry->financialEntries()->delete();
-
-            $purchaseEntry->delete();
+            $this->deletePurchaseEntries(collect([$purchaseEntry]));
         });
         app(HouseDataVersion::class)->bump((int) $house->id);
 
@@ -766,22 +764,7 @@ class PurchaseEntryController extends Controller
             ->get();
 
         DB::transaction(function () use ($entries) {
-            foreach ($entries as $entry) {
-                $product = $entry->product;
-
-                if ($product && $product->type === 'stockable') {
-                    $product->update([
-                        'current_stock' => max(
-                            0,
-                            (float) $product->current_stock - (float) $entry->quantity,
-                        ),
-                    ]);
-                }
-
-                $entry->financialEntries()->delete();
-
-                $entry->delete();
-            }
+            $this->deletePurchaseEntries($entries);
         });
         app(HouseDataVersion::class)->bump((int) $house->id);
 
@@ -1046,6 +1029,117 @@ class PurchaseEntryController extends Controller
         return $items;
     }
 
+    /**
+     * Soma/subtrai estoque com lock na linha do produto, evitando sobrescrever
+     * o saldo com um valor lido antes (edicao com o mesmo produto, cliques duplos).
+     */
+    private function adjustProductStock(?int $productId, float $delta): void
+    {
+        if (! $productId || $delta == 0.0) {
+            return;
+        }
+
+        $product = Product::query()->lockForUpdate()->find($productId);
+
+        if (! $product || $product->type !== 'stockable') {
+            return;
+        }
+
+        $product->update([
+            'current_stock' => max(0, round((float) $product->current_stock + $delta, 3)),
+        ]);
+    }
+
+    /**
+     * Remove registros de compra devolvendo o estoque e recalculando as notas
+     * (totais e saidas financeiras) das quais os itens faziam parte.
+     *
+     * @param  \Illuminate\Support\Collection<int, PurchaseEntry>  $entries
+     */
+    private function deletePurchaseEntries($entries): void
+    {
+        $invoices = PurchaseInvoice::query()
+            ->whereIn('id', $entries->pluck('purchase_invoice_id')->filter()->unique()->values())
+            ->get();
+        $previousTotals = $invoices->mapWithKeys(
+            fn (PurchaseInvoice $invoice) => [$invoice->id => $this->invoiceItemsTotal($invoice)],
+        );
+
+        foreach ($entries as $entry) {
+            $this->adjustProductStock($entry->product_id, -(float) $entry->quantity);
+
+            $entry->financialEntries()->delete();
+
+            $entry->delete();
+        }
+
+        foreach ($invoices as $invoice) {
+            $this->rebalanceInvoiceAfterItemChange($invoice, (float) $previousTotals[$invoice->id]);
+        }
+    }
+
+    /**
+     * Saidas financeiras geradas pela nota (pagamentos/parcelas), sem contar as
+     * saidas por item.
+     */
+    private function invoiceOutflows(PurchaseInvoice $invoice)
+    {
+        return $invoice->financialEntries()->whereNull('purchase_entry_id');
+    }
+
+    private function invoiceItemsTotal(PurchaseInvoice $invoice): float
+    {
+        return round((float) $invoice->purchaseEntries()->sum('total_amount'), 2);
+    }
+
+    /**
+     * Depois de editar/excluir um item da nota: recalcula os totais da nota e
+     * ajusta as saidas (parcelas) na mesma proporcao do novo total dos itens,
+     * mantendo a quantidade e as datas das parcelas. Sem itens, a nota e as
+     * saidas sao removidas.
+     */
+    private function rebalanceInvoiceAfterItemChange(PurchaseInvoice $invoice, float $previousItemsTotal): void
+    {
+        $remainingItems = $invoice->purchaseEntries()->count();
+
+        if ($remainingItems === 0) {
+            $invoice->financialEntries()->delete();
+            $invoice->delete();
+
+            return;
+        }
+
+        $currentItemsTotal = $this->invoiceItemsTotal($invoice);
+        $factor = $previousItemsTotal > 0 ? $currentItemsTotal / $previousItemsTotal : 1.0;
+
+        $outflows = $this->invoiceOutflows($invoice)
+            ->orderBy('moved_at')
+            ->orderBy('id')
+            ->get();
+
+        if ($outflows->isNotEmpty() && abs($factor - 1.0) > 1e-9) {
+            $targetTotal = round((float) $outflows->sum('amount') * $factor, 2);
+            $allocated = 0.0;
+            $lastIndex = $outflows->count() - 1;
+
+            foreach ($outflows->values() as $index => $outflow) {
+                $amount = $index === $lastIndex
+                    ? round($targetTotal - $allocated, 2)
+                    : round((float) $outflow->amount * $factor, 2);
+                $allocated = round($allocated + $amount, 2);
+
+                $outflow->update(['amount' => $amount]);
+            }
+        }
+
+        $invoice->update([
+            'items_count' => $remainingItems,
+            'gross_amount' => round((float) $invoice->gross_amount * $factor, 2),
+            'discount_amount' => round((float) $invoice->discount_amount * $factor, 2),
+            'paid_amount' => round((float) $invoice->paid_amount * $factor, 2),
+        ]);
+    }
+
     private function syncPurchaseFinancialEntry(
         int $houseId,
         PurchaseEntry $purchaseEntry,
@@ -1107,7 +1201,7 @@ class PurchaseEntryController extends Controller
             $accountId = (int) $payment['account_id'];
             $paymentType = (string) $payment['type'];
             $principalAmount = round((float) $payment['principal_amount'], 2);
-            $firstDueDate = $payment['first_due_date']
+            $firstDueDate = ($payment['first_due_date'] ?? null)
                 ?: ($invoice->issued_at ?? now()->toDateString());
 
             if ($paymentType === 'cash') {
@@ -1132,13 +1226,17 @@ class PurchaseEntryController extends Controller
             $installments = max(2, (int) ($payment['installments'] ?? 2));
             $interestType = (string) ($payment['interest_type'] ?? 'rate');
             $interestRate = (float) ($payment['interest_rate'] ?? 0);
-            $installmentAmount = $interestType === 'fixed_installment'
+            $rawInstallmentAmount = $interestType === 'fixed_installment'
                 ? round((float) ($payment['installment_amount'] ?? 0), 2)
                 : $this->calculateInstallmentAmount(
                     $principalAmount,
                     $interestRate,
                     $installments,
                 );
+            $installmentAmount = round($rawInstallmentAmount, 2);
+            // A ultima parcela absorve a diferenca do arredondamento (100 em 3x = 33,33 + 33,33 + 33,34).
+            $totalAmount = round($rawInstallmentAmount * $installments, 2);
+            $lastInstallmentAmount = round($totalAmount - ($installmentAmount * ($installments - 1)), 2);
 
             for ($installment = 1; $installment <= $installments; $installment++) {
                 $invoice->financialEntries()->create([
@@ -1147,7 +1245,9 @@ class PurchaseEntryController extends Controller
                     'purchase_invoice_id' => $invoice->id,
                     'direction' => 'outflow',
                     'origin' => $origin,
-                    'amount' => $installmentAmount,
+                    'amount' => $installment === $installments
+                        ? $lastInstallmentAmount
+                        : $installmentAmount,
                     'moved_at' => Carbon::parse($firstDueDate)
                         ->addMonthsNoOverflow($installment - 1)
                         ->toDateString(),
@@ -1195,13 +1295,36 @@ class PurchaseEntryController extends Controller
         $rate = max(0, $interestRatePercent) / 100;
 
         if ($rate <= 0) {
-            return round($principal / $installments, 2);
+            return $principal / $installments;
         }
 
         $factor = pow(1 + $rate, $installments);
-        $amount = $principal * (($rate * $factor) / ($factor - 1));
 
-        return round($amount, 2);
+        // Valor sem arredondar: quem chama arredonda e joga a sobra na ultima parcela.
+        return $principal * (($rate * $factor) / ($factor - 1));
+    }
+
+    /**
+     * Barra a mesma NFC-e (chave de acesso) importada duas vezes na casa. O lock
+     * dentro da transacao segura o duplo clique; o indice unico cobre o resto.
+     */
+    private function ensureInvoiceNotImported(int $houseId, ?string $accessKey): void
+    {
+        if (blank($accessKey)) {
+            return;
+        }
+
+        $alreadyImported = PurchaseInvoice::query()
+            ->where('house_id', $houseId)
+            ->where('access_key', trim($accessKey))
+            ->lockForUpdate()
+            ->exists();
+
+        if ($alreadyImported) {
+            throw ValidationException::withMessages([
+                'token' => self::DUPLICATE_INVOICE_MESSAGE,
+            ]);
+        }
     }
 
     /**
@@ -1215,7 +1338,7 @@ class PurchaseEntryController extends Controller
             'address' => $preview['address'] ?? null,
             'invoice_number' => $preview['invoice_number'] ?? null,
             'series' => $preview['series'] ?? null,
-            'access_key' => $preview['access_key'] ?? null,
+            'access_key' => filled($preview['access_key'] ?? null) ? trim($preview['access_key']) : null,
             'receipt_url' => $preview['receipt_url'] ?? null,
             'issued_at' => $preview['issued_at'] ?? now()->toDateString(),
             'items_count' => collect($preview['items'] ?? [])

@@ -32,6 +32,20 @@ const purgeOldHouseCaches = async (houseId, keepCacheName) => {
   );
 };
 
+// Paginas da casa ficam em cache para uso offline: ao sair (ou entrar com outra
+// conta) no mesmo aparelho, esse cache nao pode sobrar para o proximo usuario.
+const SESSION_BOUNDARY_PATHS = new Set(['/logout', '/login']);
+
+const clearDataCaches = async () => {
+  const cacheKeys = await caches.keys();
+
+  await Promise.all(
+    cacheKeys
+      .filter((key) => key.startsWith(DATA_CACHE_PREFIX))
+      .map((key) => caches.delete(key)),
+  );
+};
+
 const cacheVersionedResponse = async (request, response) => {
   if (!response.ok) {
     return;
@@ -103,14 +117,27 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'clear-data-cache') {
+    event.waitUntil(clearDataCaches());
+  }
+});
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
+  const url = new URL(request.url);
 
   if (request.method !== 'GET') {
+    if (
+      request.method === 'POST'
+      && url.origin === self.location.origin
+      && SESSION_BOUNDARY_PATHS.has(url.pathname)
+    ) {
+      event.waitUntil(clearDataCaches());
+    }
+
     return;
   }
-
-  const url = new URL(request.url);
 
   if (request.mode === 'navigate') {
     event.respondWith(networkFirstVersioned(request, true));

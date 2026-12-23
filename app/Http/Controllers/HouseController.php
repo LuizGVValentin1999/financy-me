@@ -63,15 +63,16 @@ class HouseController extends Controller
     public function join(Request $request): RedirectResponse
     {
         $request->validate([
-            'code' => 'required|string|exists:houses,code',
+            'code' => 'required|string|max:50',
             'password' => 'required|string',
         ]);
 
-        $house = House::where('code', strtolower($request->code))->firstOrFail();
+        $house = House::where('code', strtolower($request->code))->first();
 
-        if (!Hash::check($request->password, $house->password)) {
+        // Mesma mensagem para codigo inexistente e senha errada: nao revela quais codigos existem.
+        if (! $house || ! Hash::check($request->password, $house->password)) {
             throw ValidationException::withMessages([
-                'password' => 'Senha da casa incorreta.',
+                'password' => 'Codigo ou senha da casa invalido.',
             ]);
         }
 

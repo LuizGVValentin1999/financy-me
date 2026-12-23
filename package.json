@@ -5,6 +5,8 @@
     "scripts": {
         "build": "tsc && vite build",
         "dev": "vite",
+        "docker:dev": "docker compose up --build",
+        "docker:down": "docker compose down",
         "lint": "eslint resources/js --ext .js,.jsx,.ts,.tsx --ignore-path .gitignore --fix",
         "cypress:open": "env -u ELECTRON_RUN_AS_NODE -u ELECTRON_NO_ATTACH_CONSOLE cypress open",
         "cypress:run": "env -u ELECTRON_RUN_AS_NODE -u ELECTRON_NO_ATTACH_CONSOLE cypress run",

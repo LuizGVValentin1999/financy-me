@@ -30,6 +30,151 @@ Antes de iniciar, tenha instalado:
 - Node.js 20+ com npm
 - SQLite 3
 
+Ou só o Docker: veja [Rodando com Docker](#rodando-com-docker).
+
+## Rodando com Docker
+
+Sobe MySQL 8.4, a aplicação, a fila e o Vite sem precisar de PHP, Composer ou
+MySQL instalados. As portas não colidem com outros projetos que usam 8000/5173/3307.
+
+1. Crie o `.env` a partir do exemplo e troque o bloco de banco pelos valores do Docker:
+
+```bash
+cp .env.example .env
+```
+
+```dotenv
+APP_URL=http://localhost:8001
+DB_CONNECTION=mysql
+DB_HOST=db
+DB_PORT=3306
+DB_DATABASE=financy_me
+DB_USERNAME=root
+DB_PASSWORD=root
+```
+
+2. Suba tudo:
+
+```bash
+npm run docker:dev   # docker compose up --build
+```
+
+Na primeira subida o container instala as dependências, gera o `APP_KEY`, roda as
+migrations e cria a base demo (`demo@financyme.local` / `DEMO123`).
+
+| Serviço | Endereço |
+|---|---|
+| Aplicação | http://localhost:8001 |
+| Vite (HMR) | http://localhost:5174 |
+| MySQL | `localhost:3308` (root / root, banco `financy_me`) |
+| Mailpit (e-mails) | http://localhost:8026 |
+
+Comandos do dia a dia rodam dentro do container `app`:
+
+```bash
+docker compose exec app php artisan test
+docker compose exec app php artisan migrate
+docker compose exec app composer require pacote/exemplo
+docker compose exec app php artisan tinker
+npm run docker:down   # para tudo (os dados do MySQL ficam no volume)
+```
+
+Os testes continuam em SQLite em memória (`phpunit.xml`) e não tocam no MySQL de
+desenvolvimento. O `vendor/` fica no projeto para a IDE reconhecer as classes.
+
+## Planejamento do mês
+
+### Previsto × realizado
+
+- Todo lançamento é **realizado** (pago/recebido) ou **previsto** (conta a pagar/receber).
+- **Saldo atual** = saldo inicial + só o que já foi pago até hoje. Previstos e
+  parcelas futuras de compras ficam de fora e entram só na projeção.
+- "Hoje" é sempre o dia de Brasília (`App\Support\LocalDate`), mesmo com o app em UTC.
+
+### Meu mês (`/month`, tela inicial)
+
+Saldo de hoje, entradas e saídas do mês (realizado / pendente), quanto vai sobrar
+no fim do mês, contas atrasadas, contas a pagar com botão "Paguei/Recebi",
+orçamentos por categoria, fatura dos cartões e saldo por conta. Navega até 12
+meses à frente.
+
+### Contas fixas (`/recurring`)
+
+- Salário, aluguel, assinaturas: mensais ou anuais, com dia de vencimento
+  (dia 31 vira o último dia do mês).
+- Cada conta fixa gera previstos até o fim do mês seguinte (`recurring:generate`,
+  todo dia às 3h). Ao abrir um mês futuro, os previstos dele são gerados na hora.
+- Um previsto apagado não volta. Editar a conta fixa refaz só os previstos futuros.
+- **Assinaturas detectadas**: cobranças com a mesma descrição e valor parecido em
+  3 meses ou mais (últimos 6 meses), com o custo anual. Um clique vira conta fixa.
+
+### Open Finance + previstos
+
+- O débito do banco dá baixa sozinho na conta prevista: mesmo valor até 7 dias de
+  diferença, ou valor até 20% diferente (luz, água). O previsto vira pago com a
+  data e o valor reais. "Desfazer" volta para previsto.
+- **Fatura do cartão**: fechamento, vencimento, mínimo e limite vêm do Pluggy.
+- **Regras automáticas**: "descrição contém X → importar / só sugerir categoria /
+  ignorar". A regra mais específica (texto mais longo) ganha. Rodam a cada
+  sincronização e pelo botão "Aplicar na fila agora".
+
+### Orçamento e resumo semanal
+
+- Orçamento mensal opcional em cada categoria; "Meu mês" mostra o gasto contra o
+  orçamento (amarelo a partir de 80%, vermelho a partir de 100%).
+- `summary:weekly` manda toda segunda às 8h um e-mail com o gasto da semana, as
+  contas dos próximos 7 dias, as atrasadas, os orçamentos em alerta e a previsão
+  do fim do mês. Cada pessoa liga ou desliga no Perfil.
+- No Docker os e-mails caem no Mailpit: http://localhost:8026 (com
+  `MAIL_MAILER=smtp`, `MAIL_HOST=mailpit`, `MAIL_PORT=1025` no `.env`).
+
+## Open Finance (Meu Pluggy)
+
+O menu **Open Finance** traz o extrato dos seus bancos e cartões e coloca as
+transações numa fila de conciliação. Nada vira lançamento sem você confirmar.
+
+Usa o **Meu Pluggy**, que é gratuito para ler os seus próprios dados (uso
+pessoal). Usar dados de outras pessoas ou uso comercial exige plano pago da Pluggy.
+
+### Configurar
+
+1. Em https://passport.pluggy.ai/en/acesso-api, conecte seus bancos, crie um
+   acesso à API e guarde o Client ID e o Client Secret (o secret aparece uma vez só).
+2. No `.env`:
+
+```dotenv
+PLUGGY_CLIENT_ID=...
+PLUGGY_CLIENT_SECRET=...
+```
+
+3. Reinicie o app (`docker compose restart app scheduler`).
+4. Em **Open Finance › Conectar banco**, cole o **item ID** do banco (aparece em
+   "Disponível na API" no Passport) e escolha a data inicial. Um banco por vez.
+5. Vincule cada conta ou cartão do banco a uma conta do Financy Me (ou crie uma).
+
+### Como funciona
+
+- O Meu Pluggy atualiza os bancos uma vez por dia. O `bank:sync` busca as
+  novidades às 7h e às 19h (serviço `scheduler` do Docker) e também pelo botão
+  "Sincronizar".
+- Só entram transações já lançadas pelo banco (`POSTED`). Pendentes esperam.
+- Conta corrente: valor negativo é saída. Cartão: valor positivo é compra (saída),
+  negativo é pagamento ou estorno (entrada).
+- Na fila, cada transação pode ser:
+  - **importada**: cria um lançamento com origem `bank_import` na conta vinculada;
+  - **vinculada**: quando já existe lançamento na mesma conta, mesmo sentido e
+    mesmo valor com até 3 dias de diferença (ex.: a compra da NFC-e e o débito no
+    cartão), o sistema sugere vincular em vez de duplicar;
+  - **ignorada**.
+- A categoria usada da última vez para a mesma descrição é sugerida.
+- "Desfazer" volta a transação para a fila. Se ela criou o lançamento, ele é
+  apagado; se só foi vinculada, o lançamento original fica.
+- A tela mostra o saldo no banco ao lado do saldo no Financy Me para você ver
+  se falta conciliar algo.
+
+Código: `app/Services/Pluggy/`, `app/Http/Controllers/BankController.php`,
+`app/Console/Commands/SyncBankConnections.php`, `resources/js/Pages/Bank/`.
+
 ## Como executar depois de clonar
 
 ### 1. Clonar o repositorio
@@ -212,14 +357,7 @@ Rotas disponiveis:
 
 Autenticacao:
 
-- enviar header `X-Deploy-Token: seu-token`
-- ou usar `?token=seu-token`
-
-Exemplo para rodar migrations no navegador:
-
-```text
-https://seu-dominio.com/api/ops/migrate?token=seu-token
-```
+- enviar header `X-Deploy-Token: seu-token` (token na query string nao e aceito: vazaria em logs e historico)
 
 Exemplo com `curl`:
 

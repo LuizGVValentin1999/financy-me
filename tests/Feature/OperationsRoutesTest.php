@@ -20,7 +20,8 @@ test('operations migrate route rejects invalid token', function () {
 test('operations migrate route is hidden when disabled', function () {
     Config::set('operations.route_enabled', false);
 
-    $this->getJson('/api/ops/migrate?token=deploy-secret')
+    $this->withHeader('X-Deploy-Token', 'deploy-secret')
+        ->getJson('/api/ops/migrate')
         ->assertNotFound()
         ->assertJson([
             'ok' => false,
@@ -31,7 +32,8 @@ test('operations migrate route is hidden when disabled', function () {
 test('operations migrate route runs migrate command with valid token in get request', function () {
     Artisan::spy();
 
-    $this->getJson('/api/ops/migrate?token=deploy-secret')
+    $this->withHeader('X-Deploy-Token', 'deploy-secret')
+        ->getJson('/api/ops/migrate')
         ->assertOk()
         ->assertJson([
             'ok' => true,
@@ -46,7 +48,8 @@ test('operations migrate route runs migrate command with valid token in get requ
 test('operations optimize clear route runs clear command with valid token', function () {
     Artisan::spy();
 
-    $this->getJson('/api/ops/optimize-clear?token=deploy-secret')
+    $this->withHeader('X-Deploy-Token', 'deploy-secret')
+        ->getJson('/api/ops/optimize-clear')
         ->assertOk()
         ->assertJson([
             'ok' => true,
@@ -64,12 +67,22 @@ test('operations route returns readable error payload when artisan command fails
         ->with('migrate', ['--force' => true])
         ->andThrow(new RuntimeException('migration exploded'));
 
-    $this->getJson('/api/ops/migrate?token=deploy-secret')
+    $this->withHeader('X-Deploy-Token', 'deploy-secret')
+        ->getJson('/api/ops/migrate')
         ->assertStatus(500)
         ->assertJson([
             'ok' => false,
             'command' => 'migrate --force',
             'error' => 'RuntimeException',
-            'message' => 'migration exploded',
-        ]);
+        ])
+        ->assertJsonMissing(['message' => 'migration exploded']);
+});
+
+test('operations route rejects token sent in the query string', function () {
+    Artisan::spy();
+
+    $this->getJson('/api/ops/migrate?token=deploy-secret')
+        ->assertForbidden();
+
+    Artisan::shouldNotHaveReceived('call');
 });

@@ -175,6 +175,7 @@ const typeLabel = (type: 'stockable' | 'non_stockable') =>
 const stockMovementOriginLabel = (origin: StockMovementRow['origin']) => {
     if (origin === 'manual_purchase') return 'Compra manual';
     if (origin === 'invoice_purchase') return 'Compra importada';
+    if (origin === 'bank_import') return 'Open Finance';
     if (origin === 'manual_withdrawal') return 'Saida manual';
 
     return origin;
@@ -187,6 +188,7 @@ const accountMovementOriginLabel = (origin: string) => {
     if (origin === 'manual') return 'Lançamento manual';
     if (origin === 'manual_purchase') return 'Compra manual';
     if (origin === 'invoice_purchase') return 'Compra importada';
+    if (origin === 'bank_import') return 'Open Finance';
 
     return origin;
 };

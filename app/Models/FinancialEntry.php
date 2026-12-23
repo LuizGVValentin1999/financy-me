@@ -16,6 +16,10 @@ use Illuminate\Database\Eloquent\Model;
     'purchase_invoice_id',
     'direction',
     'origin',
+    'status',
+    'recurring_entry_id',
+    'recurrence_date',
+    'is_transfer',
     'amount',
     'moved_at',
     'description',
@@ -24,11 +28,20 @@ class FinancialEntry extends Model
 {
     use HasFactory, BelongsToHouse;
 
+    public const STATUS_PAID = 'paid';
+    public const STATUS_PLANNED = 'planned';
+
+    protected $attributes = [
+        'status' => self::STATUS_PAID,
+    ];
+
     protected function casts(): array
     {
         return [
             'amount' => 'decimal:2',
             'moved_at' => 'date',
+            'recurrence_date' => 'date',
+            'is_transfer' => 'boolean',
         ];
     }
 
@@ -50,6 +63,16 @@ class FinancialEntry extends Model
     public function purchaseEntry(): BelongsTo
     {
         return $this->belongsTo(PurchaseEntry::class);
+    }
+
+    public function recurringEntry(): BelongsTo
+    {
+        return $this->belongsTo(RecurringEntry::class);
+    }
+
+    public function isPlanned(): bool
+    {
+        return $this->status === self::STATUS_PLANNED;
     }
 
     public function purchaseInvoice(): BelongsTo

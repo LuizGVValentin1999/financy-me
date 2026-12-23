@@ -39,6 +39,8 @@ class StoreFinancialEntryRequest extends FormRequest
             'direction' => ['required', Rule::in(['inflow', 'outflow'])],
             'amount' => ['required', 'numeric', 'gt:0'],
             'moved_at' => ['required', 'date'],
+            // paid = já aconteceu; planned = conta a pagar/receber (previsto).
+            'status' => ['sometimes', Rule::in(['paid', 'planned'])],
             'description' => ['nullable', 'string', 'max:255'],
         ];
     }

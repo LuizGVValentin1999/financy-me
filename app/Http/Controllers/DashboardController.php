@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\FinancialEntry;
+use App\Services\CashFlowService;
 use App\Models\PurchaseEntry;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -178,9 +179,11 @@ class DashboardController extends Controller
             ))
             ->values();
 
-        $periodOutflowQuery = FinancialEntry::query()
+        // Gasto do período: só o que já aconteceu (previstos e parcelas futuras ficam de fora).
+        $periodOutflowQuery = app(CashFlowService::class)->realized(FinancialEntry::query())
             ->where('house_id', $house->id)
             ->where('direction', 'outflow')
+            ->where('is_transfer', false)
             ->whereBetween('moved_at', [$startDateTime, $endDateTime]);
 
         if ($selectedAccountIds !== []) {
@@ -400,18 +403,12 @@ class DashboardController extends Controller
             ->orderBy('name')
             ->get();
 
-        $accountBalances = $accounts->mapWithKeys(function ($account) {
-            $income = (float) $account->financialEntries()->where('direction', 'inflow')->sum('amount');
-            $expense = (float) $account->financialEntries()->where('direction', 'outflow')->sum('amount');
-
-            return [
-                $account->id => (float) round((float) $account->initial_balance + $income - $expense, 2),
-            ];
-        });
+        // Saldo atual: só o que já aconteceu. Previstos e parcelas futuras ficam de fora.
+        $accountBalances = collect(app(CashFlowService::class)->accountBalances($house));
 
         $accountsBalance = (float) $accountBalances->sum();
 
-        $accountMovementsQuery = FinancialEntry::query()
+        $accountMovementsQuery = app(CashFlowService::class)->realized(FinancialEntry::query())
             ->where('house_id', $house->id)
             ->whereBetween('moved_at', [$startDateTime, $endDateTime])
             ->with([

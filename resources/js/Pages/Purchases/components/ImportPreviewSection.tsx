@@ -174,7 +174,12 @@ export default function ImportPreviewSection({
     useEffect(() => {
         const errorKeys = Object.keys(errors);
 
-        const paymentError = errorKeys.find((key) => key === 'payments' || key.startsWith('payments.'));
+        const paymentError = errorKeys.find(
+            (key) =>
+                key === 'token' ||
+                key === 'payments' ||
+                key.startsWith('payments.'),
+        );
         if (paymentError) {
             setCurrentStep(0);
             return;
@@ -615,6 +620,7 @@ export default function ImportPreviewSection({
                                             </div>
                                         </div>
                                         <InputError message={errors.payments} className="mt-3" />
+                                        <InputError message={errors.token} className="mt-3" />
                                     </div>
                                 </div>
                                 </div>

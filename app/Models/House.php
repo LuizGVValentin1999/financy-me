@@ -66,4 +66,29 @@ class House extends Model
     {
         return $this->hasMany(StockMovement::class);
     }
+
+    public function recurringEntries(): HasMany
+    {
+        return $this->hasMany(RecurringEntry::class);
+    }
+
+    public function bankRules(): HasMany
+    {
+        return $this->hasMany(BankRule::class);
+    }
+
+    public function bankConnections(): HasMany
+    {
+        return $this->hasMany(BankConnection::class);
+    }
+
+    public function bankAccounts(): HasMany
+    {
+        return $this->hasMany(BankAccount::class);
+    }
+
+    public function bankTransactions(): HasMany
+    {
+        return $this->hasMany(BankTransaction::class);
+    }
 }

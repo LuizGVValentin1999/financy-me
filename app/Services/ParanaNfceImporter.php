@@ -2,13 +2,13 @@
 
 namespace App\Services;
 
+use App\Exceptions\NfceImportException;
 use Carbon\Carbon;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use RuntimeException;
 
 class ParanaNfceImporter
 {
@@ -20,10 +20,17 @@ class ParanaNfceImporter
             return false;
         }
 
-        $host = $parts['host'] ?? '';
+        $scheme = Str::lower($parts['scheme'] ?? '');
+        $host = Str::lower($parts['host'] ?? '');
         $path = $parts['path'] ?? '';
 
-        return Str::endsWith($host, 'fazenda.pr.gov.br')
+        // So o portal da SEFAZ-PR: https, porta padrao, sem usuario/senha na URL
+        // e host exato (ou subdominio) de fazenda.pr.gov.br.
+        return $scheme === 'https'
+            && ($parts['port'] ?? 443) === 443
+            && ! isset($parts['user'])
+            && ! isset($parts['pass'])
+            && ($host === 'fazenda.pr.gov.br' || Str::endsWith($host, '.fazenda.pr.gov.br'))
             && Str::contains($path, '/nfce/qrcode');
     }
 
@@ -57,7 +64,7 @@ class ParanaNfceImporter
         $normalizedUrl = $this->normalizeUrl($url);
 
         if (! $this->supports($normalizedUrl)) {
-            throw new RuntimeException('No momento so aceitamos links de NFC-e do portal da SEFAZ do Parana.');
+            throw new NfceImportException('No momento so aceitamos links de NFC-e do portal da SEFAZ do Parana.');
         }
 
         if (app()->environment('testing')) {
@@ -67,7 +74,9 @@ class ParanaNfceImporter
         }
 
         $response = Http::timeout(20)
-            ->retry(2, 300)
+            ->retry(2, 300, throw: false)
+            // Redirect poderia levar a requisicao para fora do portal da SEFAZ.
+            ->withOptions(['allow_redirects' => false])
             ->withHeaders([
                 'User-Agent' => 'FinancyMe/1.0 (+https://localhost)',
                 'Accept-Language' => 'pt-BR,pt;q=0.9',
@@ -75,7 +84,7 @@ class ParanaNfceImporter
             ->get($normalizedUrl);
 
         if (! $response->successful()) {
-            throw new RuntimeException('Nao foi possivel consultar esse link da NFC-e agora.');
+            throw new NfceImportException('Nao foi possivel consultar esse link da NFC-e agora.');
         }
 
         return $this->parseHtml($response->body());
@@ -83,7 +92,8 @@ class ParanaNfceImporter
 
     public function normalizeUrl(string $url): string
     {
-        return str_replace('|', '%7C', trim($url));
+        // QR codes antigos usam http: a consulta sempre sai por https.
+        return preg_replace('#^http://#i', 'https://', str_replace('|', '%7C', trim($url)));
     }
 
     /**
@@ -124,7 +134,7 @@ class ParanaNfceImporter
         $storeName = $this->text($xpath, "//*[@id='u20']");
 
         if ($storeName === null) {
-            throw new RuntimeException('Nao foi possivel identificar o estabelecimento nessa NFC-e.');
+            throw new NfceImportException('Nao foi possivel identificar o estabelecimento nessa NFC-e.');
         }
 
         $invoiceInfo = $this->text(
@@ -206,7 +216,7 @@ class ParanaNfceImporter
         }
 
         if ($items === []) {
-            throw new RuntimeException('Nao encontramos itens nessa NFC-e.');
+            throw new NfceImportException('Nao encontramos itens nessa NFC-e.');
         }
 
         return [

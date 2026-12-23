@@ -16,6 +16,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import ProductModal from '@/Pages/Products/components/ProductModal';
 import type { ProductRow, ProductsPageProps, ProductTableRecord } from '@/Pages/Products/types';
 import { formatCurrency, formatDate, formatQuantity } from '@/lib/format';
+import { PageProps } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
 import { Button, Checkbox, Select, Space, Tag } from 'antd';
 import type { ColumnsType, FilterDropdownProps } from 'antd/es/table/interface';
@@ -128,7 +129,12 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
             onOk: () => {
                 router.delete(route('products.destroy', editingProduct.id), {
                     preserveScroll: true,
-                    onSuccess: () => {
+                    onSuccess: (page) => {
+                        // Exclusao barrada pelo servidor: o layout ja mostra o flash de erro.
+                        if ((page.props as PageProps).flash?.error) {
+                            return;
+                        }
+
                         message.info('Produto excluído com sucesso!');
                         closeEditModal();
                     },
@@ -154,7 +160,12 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
                 router.delete(route('products.destroy-many'), {
                     data: { ids: selectedRowKeys.map((key) => Number(key)) },
                     preserveScroll: true,
-                    onSuccess: () => {
+                    onSuccess: (page) => {
+                        // Exclusao barrada pelo servidor: o layout ja mostra o flash de erro.
+                        if ((page.props as PageProps).flash?.error) {
+                            return;
+                        }
+
                         message.info(`${selectedRowKeys.length} produtos excluídos com sucesso!`);
                         setSelectedRowKeys([]);
                     },

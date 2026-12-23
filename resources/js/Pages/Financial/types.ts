@@ -15,9 +15,16 @@ export interface FinancialPageProps {
         account_id: number | null;
         account: { id: number; code: string; name: string } | null;
         category_id: number | null;
-        category: { id: number; code: string; name: string; color: string } | null;
+        category: {
+            id: number;
+            code: string;
+            name: string;
+            color: string;
+        } | null;
         direction: 'inflow' | 'outflow';
         origin: string;
+        status: 'paid' | 'planned';
+        recurring_entry_id: number | null;
         amount: number;
         moved_at: string | null;
         description: string | null;

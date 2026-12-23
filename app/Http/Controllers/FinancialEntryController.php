@@ -6,8 +6,10 @@ use App\Http\Requests\StoreFinancialEntryRequest;
 use App\Http\Requests\UpdateFinancialEntryRequest;
 use App\Models\FinancialEntry;
 use App\Services\HouseDataVersion;
+use App\Support\LocalDate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -46,6 +48,8 @@ class FinancialEntryController extends Controller
                     ] : null,
                     'direction' => $entry->direction,
                     'origin' => $entry->origin,
+                    'status' => $entry->status,
+                    'recurring_entry_id' => $entry->recurring_entry_id,
                     'amount' => (float) $entry->amount,
                     'moved_at' => $entry->moved_at?->toDateString(),
                     'description' => $entry->description,
@@ -59,6 +63,7 @@ class FinancialEntryController extends Controller
         $house = $request->user()->getCurrentHouse();
         
         $house->financialEntries()->create([
+            'status' => FinancialEntry::STATUS_PAID,
             ...$request->validated(),
             'origin' => 'manual',
         ]);
@@ -80,6 +85,42 @@ class FinancialEntryController extends Controller
         app(HouseDataVersion::class)->bump((int) $house->id);
 
         return back()->with('success', 'Lançamento financeiro atualizado com sucesso.');
+    }
+
+    /**
+     * Marca uma conta prevista como paga (ou recebida), com a data e o valor reais.
+     * Parcelas de compra não passam por aqui: viram realizadas sozinhas na data delas.
+     */
+    public function pay(Request $request, FinancialEntry $financialEntry): RedirectResponse
+    {
+        $house = $request->user()->getCurrentHouse();
+        if (! $financialEntry->isPlanned()) {
+            return back()->with('error', 'Este lançamento não está previsto.');
+        }
+
+        $validated = $request->validate([
+            'moved_at' => ['nullable', 'date'],
+            'amount' => ['nullable', 'numeric', 'gt:0'],
+            // Sem conta o pagamento não entra em saldo nenhum e some da projeção.
+            'account_id' => [
+                Rule::requiredIf($financialEntry->account_id === null),
+                'nullable',
+                'integer',
+                Rule::exists('accounts', 'id')->where('house_id', $house->id),
+            ],
+        ], [
+            'account_id.required' => 'Escolha de qual conta saiu (ou entrou) o dinheiro.',
+        ]);
+
+        $financialEntry->update(array_filter([
+            'status' => FinancialEntry::STATUS_PAID,
+            'moved_at' => $validated['moved_at'] ?? LocalDate::todayString(),
+            'amount' => $validated['amount'] ?? null,
+            'account_id' => $validated['account_id'] ?? null,
+        ], fn ($value) => $value !== null));
+        app(HouseDataVersion::class)->bump((int) $house->id);
+
+        return back()->with('success', $financialEntry->direction === 'inflow' ? 'Marcado como recebido.' : 'Marcado como pago.');
     }
 
     public function destroy(Request $request, FinancialEntry $financialEntry): RedirectResponse

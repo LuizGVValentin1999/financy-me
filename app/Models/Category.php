@@ -9,10 +9,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['house_id', 'code', 'name', 'color', 'description'])]
+#[Fillable(['house_id', 'code', 'name', 'color', 'monthly_budget', 'description'])]
 class Category extends Model
 {
     use HasFactory, BelongsToHouse;
+
+    protected function casts(): array
+    {
+        return [
+            'monthly_budget' => 'decimal:2',
+        ];
+    }
 
     public function house(): BelongsTo
     {

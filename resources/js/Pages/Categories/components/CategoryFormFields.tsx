@@ -5,6 +5,8 @@ type CategoryFormData = {
     code: string;
     name: string;
     color: string;
+    // Opcional: a criação rápida de categoria nas compras não pede orçamento.
+    monthly_budget?: string;
     description: string;
 };
 
@@ -12,10 +14,7 @@ interface CategoryFormFieldsProps {
     data: CategoryFormData;
     errors: Record<string, string | undefined>;
     idPrefix?: string;
-    onFieldChange: <K extends keyof CategoryFormData>(
-        field: K,
-        value: CategoryFormData[K],
-    ) => void;
+    onFieldChange: (field: keyof CategoryFormData, value: string) => void;
 }
 
 export default function CategoryFormFields({
@@ -58,6 +57,22 @@ export default function CategoryFormFields({
                     error={errors.color}
                     className="mt-2 block h-12 w-full cursor-pointer rounded-2xl border border-slate-200 bg-white"
                 />
+
+                {data.monthly_budget !== undefined && (
+                    <LabeledInputField
+                        id={id('monthly_budget')}
+                        label="Orçamento mensal (opcional)"
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="Ex.: 1000"
+                        value={data.monthly_budget}
+                        onChange={(value) =>
+                            onFieldChange('monthly_budget', value)
+                        }
+                        error={errors.monthly_budget}
+                    />
+                )}
             </div>
 
             <LabeledTextAreaField

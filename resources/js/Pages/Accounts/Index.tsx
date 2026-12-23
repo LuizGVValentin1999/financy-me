@@ -15,6 +15,7 @@ import AccountModal from '@/Pages/Accounts/components/AccountModal';
 import type { AccountRow, AccountsPageProps, AccountTableRecord } from '@/Pages/Accounts/types';
 import { todayDateInputValue } from '@/lib/date';
 import { formatCurrency, formatDate } from '@/lib/format';
+import { PageProps } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
 import { Checkbox, Tag } from 'antd';
 import type { ColumnsType, FilterDropdownProps } from 'antd/es/table/interface';
@@ -115,7 +116,12 @@ export default function AccountsIndex({ accounts }: AccountsPageProps) {
             onOk: () => {
                 router.delete(route('accounts.destroy', editingAccount.id), {
                     preserveScroll: true,
-                    onSuccess: () => {
+                    onSuccess: (page) => {
+                        // Exclusao barrada pelo servidor: o layout ja mostra o flash de erro.
+                        if ((page.props as PageProps).flash?.error) {
+                            return;
+                        }
+
                         message.info('Conta excluída com sucesso!');
                         closeEditModal();
                     },
@@ -141,7 +147,12 @@ export default function AccountsIndex({ accounts }: AccountsPageProps) {
                 router.delete(route('accounts.destroy-many'), {
                     data: { ids: selectedRowKeys.map((key) => Number(key)) },
                     preserveScroll: true,
-                    onSuccess: () => {
+                    onSuccess: (page) => {
+                        // Exclusao barrada pelo servidor: o layout ja mostra o flash de erro.
+                        if ((page.props as PageProps).flash?.error) {
+                            return;
+                        }
+
                         message.info(`${selectedRowKeys.length} contas excluídas com sucesso!`);
                         setSelectedRowKeys([]);
                     },

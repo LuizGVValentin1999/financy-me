@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreAccountRequest;
 use App\Http\Requests\UpdateAccountRequest;
 use App\Models\Account;
+use App\Models\FinancialEntry;
+use App\Models\PurchaseEntry;
+use App\Models\RecurringEntry;
 use App\Services\HouseDataVersion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -63,6 +66,13 @@ class AccountController extends Controller
     public function destroy(Request $request, Account $account): RedirectResponse
     {
         $house = $request->user()->getCurrentHouse();
+
+        // Excluir a conta deixaria os lancamentos sem conta (FK nullOnDelete) e
+        // bagunçaria os saldos: so remove conta sem movimentacao.
+        if ($this->accountsInUse(collect([$account->id]))->isNotEmpty()) {
+            return back()->with('error', 'Essa conta possui lancamentos, compras ou contas fixas vinculadas e nao pode ser excluida.');
+        }
+
         $account->delete();
         app(HouseDataVersion::class)->bump((int) $house->id);
 
@@ -72,11 +82,40 @@ class AccountController extends Controller
     public function destroyMany(Request $request): RedirectResponse
     {
         $house = $request->user()->getCurrentHouse();
-        $ids = $request->input('ids', []);
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['required', 'integer'],
+        ]);
+
+        // Ids de outra casa sao ignorados pelo escopo global da casa.
+        $ids = collect($validated['ids'])->map(fn ($id) => (int) $id)->unique()->values();
+        $blocked = $this->accountsInUse($ids)->count();
+
+        if ($blocked > 0) {
+            return back()->with(
+                'error',
+                $blocked === 1
+                    ? '1 conta selecionada possui lancamentos, compras ou contas fixas e nao pode ser excluida.'
+                    : "{$blocked} contas selecionadas possuem lancamentos, compras ou contas fixas e nao podem ser excluidas.",
+            );
+        }
 
         Account::whereIn('id', $ids)->delete();
         app(HouseDataVersion::class)->bump((int) $house->id);
 
         return back()->with('success', 'Contas removidas com sucesso.');
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<int, int>  $ids
+     * @return \Illuminate\Support\Collection<int, int>
+     */
+    private function accountsInUse($ids)
+    {
+        return collect([
+            ...FinancialEntry::whereIn('account_id', $ids)->distinct()->pluck('account_id'),
+            ...PurchaseEntry::whereIn('account_id', $ids)->distinct()->pluck('account_id'),
+            ...RecurringEntry::whereIn('account_id', $ids)->distinct()->pluck('account_id'),
+        ])->unique()->values();
     }
 }

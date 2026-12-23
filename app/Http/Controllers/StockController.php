@@ -106,21 +106,25 @@ class StockController extends Controller
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $product = Product::where('house_id', $house->id)
-            ->findOrFail($validated['product_id']);
-
-        if ($product->type !== 'stockable') {
-            return back()->with('error', 'Somente produtos estocaveis podem ter retirada.');
-        }
-
         $quantity = (float) $validated['quantity'];
-        $currentStock = (float) $product->current_stock;
 
-        if ($quantity > $currentStock) {
-            return back()->with('error', 'A quantidade de retirada nao pode ser maior que o estoque atual.');
-        }
+        // Le, confere e grava o saldo com a linha travada: duas retiradas
+        // simultaneas nao podem ler o mesmo saldo e deixar o estoque errado.
+        $result = DB::transaction(function () use ($house, $quantity, $validated) {
+            $product = Product::where('house_id', $house->id)
+                ->lockForUpdate()
+                ->findOrFail($validated['product_id']);
 
-        DB::transaction(function () use ($house, $product, $quantity, $currentStock, $validated) {
+            if ($product->type !== 'stockable') {
+                return 'Somente produtos estocaveis podem ter retirada.';
+            }
+
+            $currentStock = (float) $product->current_stock;
+
+            if ($quantity > $currentStock) {
+                return 'A quantidade de retirada nao pode ser maior que o estoque atual.';
+            }
+
             $product->update([
                 'current_stock' => round($currentStock - $quantity, 3),
             ]);
@@ -133,7 +137,15 @@ class StockController extends Controller
                 'moved_at' => now(),
                 'notes' => $validated['notes'] ?? null,
             ]);
+
+            return $product;
         });
+
+        if (is_string($result)) {
+            return back()->with('error', $result);
+        }
+
+        $product = $result;
         app(HouseDataVersion::class)->bump((int) $house->id);
 
         return back()->with(

@@ -11,11 +11,12 @@ interface CategoryModalProps {
         code: string;
         name: string;
         color: string;
+        monthly_budget?: string;
         description: string;
     };
     errors: Record<string, string | undefined>;
     onFieldChange: (
-        field: 'code' | 'name' | 'color' | 'description',
+        field: 'code' | 'name' | 'color' | 'monthly_budget' | 'description',
         value: string,
     ) => void;
     title: string;

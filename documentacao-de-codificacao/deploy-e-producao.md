@@ -94,10 +94,12 @@ OPS_ROUTE_TOKEN=token-forte-aqui
 
 Exemplos:
 
-```text
-https://seu-dominio.com/api/ops/migrate?token=SEU_TOKEN
-https://seu-dominio.com/api/ops/optimize-clear?token=SEU_TOKEN
+```bash
+curl -X POST -H "X-Deploy-Token: SEU_TOKEN" https://seu-dominio.com/api/ops/migrate
+curl -X POST -H "X-Deploy-Token: SEU_TOKEN" https://seu-dominio.com/api/ops/optimize-clear
 ```
+
+O token so e aceito no header `X-Deploy-Token` (nunca na query string).
 
 Depois do uso:
 

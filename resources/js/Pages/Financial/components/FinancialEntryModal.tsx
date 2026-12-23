@@ -16,9 +16,20 @@ interface FinancialEntryModalProps {
         amount: string;
         moved_at: string;
         description: string;
+        status: 'paid' | 'planned';
     };
     errors: Record<string, string | undefined>;
-    setData: (field: 'account_id' | 'category_id' | 'direction' | 'amount' | 'moved_at' | 'description', value: string) => void;
+    setData: (
+        field:
+            | 'account_id'
+            | 'category_id'
+            | 'direction'
+            | 'amount'
+            | 'moved_at'
+            | 'description'
+            | 'status',
+        value: string,
+    ) => void;
     title: string;
     sectionLabel: string;
     saveLabel: string;
@@ -114,15 +125,39 @@ export default function FinancialEntryModal({
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
+                <LabeledSelectField
+                    id="status"
+                    label="Situação"
+                    value={data.status}
+                    onChange={(value) => setData('status', value)}
+                    options={[
+                        {
+                            value: 'paid',
+                            label:
+                                data.direction === 'inflow'
+                                    ? 'Recebido'
+                                    : 'Pago',
+                        },
+                        {
+                            value: 'planned',
+                            label: 'Previsto (a pagar/receber)',
+                        },
+                    ]}
+                    error={errors.status}
+                    disabled={readOnly}
+                />
                 <LabeledInputField
                     id="moved_at"
-                    label="Data"
+                    label={data.status === 'planned' ? 'Vencimento' : 'Data'}
                     type="date"
                     value={data.moved_at}
                     onChange={(value) => setData('moved_at', value)}
                     error={errors.moved_at}
                     disabled={readOnly}
                 />
+            </div>
+
+            <div>
                 <LabeledInputField
                     id="description"
                     label="Descrição"

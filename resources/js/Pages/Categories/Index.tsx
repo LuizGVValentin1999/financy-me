@@ -1,19 +1,24 @@
 import DangerButton from '@/Components/DangerButton';
 import PrimaryButton from '@/Components/PrimaryButton';
-import ResponsiveDataTable from '@/Components/ResponsiveDataTable';
 import {
     ResponsiveCard,
     ResponsiveCardField,
     ResponsiveCardFields,
     ResponsiveCardHeader,
 } from '@/Components/responsive-table/ResponsiveCard';
+import ResponsiveDataTable from '@/Components/ResponsiveDataTable';
 import SectionCard from '@/Components/SectionCard';
 import TableTextFilterDropdown from '@/Components/TableTextFilterDropdown';
 import { useAntdApp } from '@/hooks/useAntdApp';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { formatCurrency, formatDate } from '@/lib/format';
 import CategoryModal from '@/Pages/Categories/components/CategoryModal';
-import type { CategoriesPageProps, CategoryRow, CategoryTableRecord } from '@/Pages/Categories/types';
-import { formatDate } from '@/lib/format';
+import type {
+    CategoriesPageProps,
+    CategoryRow,
+    CategoryTableRecord,
+} from '@/Pages/Categories/types';
+import { PageProps } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
 import { Checkbox } from 'antd';
 import type { ColumnsType, FilterDropdownProps } from 'antd/es/table/interface';
@@ -21,16 +26,20 @@ import { FormEvent, Key, useState } from 'react';
 
 export default function CategoriesIndex({ categories }: CategoriesPageProps) {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-    const [editingCategory, setEditingCategory] = useState<CategoryRow | null>(null);
+    const [editingCategory, setEditingCategory] = useState<CategoryRow | null>(
+        null,
+    );
     const [selectedRowKeys, setSelectedRowKeys] = useState<Key[]>([]);
     const { message, modal } = useAntdApp();
 
-    const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
-        code: '',
-        name: '',
-        color: '#1F7A8C',
-        description: '',
-    });
+    const { data, setData, post, processing, errors, reset, clearErrors } =
+        useForm({
+            code: '',
+            name: '',
+            color: '#1F7A8C',
+            monthly_budget: '',
+            description: '',
+        });
 
     const {
         data: editData,
@@ -44,6 +53,7 @@ export default function CategoriesIndex({ categories }: CategoriesPageProps) {
         code: '',
         name: '',
         color: '#1F7A8C',
+        monthly_budget: '',
         description: '',
     });
 
@@ -79,6 +89,10 @@ export default function CategoriesIndex({ categories }: CategoriesPageProps) {
             code: category.code,
             name: category.name,
             color: category.color,
+            monthly_budget:
+                category.monthly_budget !== null
+                    ? String(category.monthly_budget)
+                    : '',
             description: category.description ?? '',
         });
         clearEditErrors();
@@ -114,7 +128,12 @@ export default function CategoriesIndex({ categories }: CategoriesPageProps) {
             onOk: () => {
                 router.delete(route('categories.destroy', editingCategory.id), {
                     preserveScroll: true,
-                    onSuccess: () => {
+                    onSuccess: (page) => {
+                        // Exclusao barrada pelo servidor: o layout ja mostra o flash de erro.
+                        if ((page.props as PageProps).flash?.error) {
+                            return;
+                        }
+
                         message.info('Categoria excluída com sucesso!');
                         closeEditModal();
                     },
@@ -133,15 +152,25 @@ export default function CategoriesIndex({ categories }: CategoriesPageProps) {
 
         modal.confirm({
             title: 'Confirmar exclusão',
-            content: total === 1 ? 'Excluir 1 categoria selecionada?' : `Excluir ${total} categorias selecionadas?`,
+            content:
+                total === 1
+                    ? 'Excluir 1 categoria selecionada?'
+                    : `Excluir ${total} categorias selecionadas?`,
             okText: 'Sim',
             cancelText: 'Não',
             onOk: () => {
                 router.delete(route('categories.destroy-many'), {
                     data: { ids: selectedRowKeys.map((key) => Number(key)) },
                     preserveScroll: true,
-                    onSuccess: () => {
-                        message.info(`${selectedRowKeys.length} categorias excluídas com sucesso!`);
+                    onSuccess: (page) => {
+                        // Exclusao barrada pelo servidor: o layout ja mostra o flash de erro.
+                        if ((page.props as PageProps).flash?.error) {
+                            return;
+                        }
+
+                        message.info(
+                            `${selectedRowKeys.length} categorias excluídas com sucesso!`,
+                        );
                         setSelectedRowKeys([]);
                     },
                     onError: () => message.error('Erro ao excluir categorias'),
@@ -154,7 +183,12 @@ export default function CategoriesIndex({ categories }: CategoriesPageProps) {
         dataIndex: keyof CategoryRow,
         placeholder: string,
     ): ColumnsType<CategoryTableRecord>[number] => ({
-        filterDropdown: ({ selectedKeys, setSelectedKeys, confirm, clearFilters }: FilterDropdownProps) => (
+        filterDropdown: ({
+            selectedKeys,
+            setSelectedKeys,
+            confirm,
+            clearFilters,
+        }: FilterDropdownProps) => (
             <TableTextFilterDropdown
                 selectedKeys={selectedKeys}
                 setSelectedKeys={setSelectedKeys}
@@ -181,7 +215,11 @@ export default function CategoriesIndex({ categories }: CategoriesPageProps) {
             key: 'code',
             width: 120,
             sorter: (a, b) => a.code.localeCompare(b.code),
-            render: (value: string) => <span className="font-mono text-sm font-semibold text-slate-600">{value}</span>,
+            render: (value: string) => (
+                <span className="font-mono text-sm font-semibold text-slate-600">
+                    {value}
+                </span>
+            ),
             ...getTextFilter('code', 'Filtrar por código'),
         },
         {
@@ -191,11 +229,24 @@ export default function CategoriesIndex({ categories }: CategoriesPageProps) {
             sorter: (a, b) => a.name.localeCompare(b.name),
             render: (_: unknown, record) => (
                 <div className="flex items-center gap-3">
-                    <div className="h-6 w-6 rounded-md border border-slate-200" style={{ backgroundColor: record.color }} />
-                    <p className="font-semibold text-slate-900">{record.name}</p>
+                    <div
+                        className="h-6 w-6 rounded-md border border-slate-200"
+                        style={{ backgroundColor: record.color }}
+                    />
+                    <p className="font-semibold text-slate-900">
+                        {record.name}
+                    </p>
                 </div>
             ),
             ...getTextFilter('name', 'Filtrar por categoria'),
+        },
+        {
+            title: 'Orçamento/mês',
+            dataIndex: 'monthly_budget',
+            key: 'monthly_budget',
+            align: 'right',
+            render: (value: number | null) =>
+                value ? formatCurrency(value) : '--',
         },
         {
             title: 'Descrição',
@@ -209,7 +260,10 @@ export default function CategoriesIndex({ categories }: CategoriesPageProps) {
             title: 'Criado em',
             dataIndex: 'created_at',
             key: 'created_at',
-            sorter: (a, b) => String(a.created_at ?? '').localeCompare(String(b.created_at ?? '')),
+            sorter: (a, b) =>
+                String(a.created_at ?? '').localeCompare(
+                    String(b.created_at ?? ''),
+                ),
             render: (value: string) => formatDate(value),
         },
     ];
@@ -219,8 +273,12 @@ export default function CategoriesIndex({ categories }: CategoriesPageProps) {
             header={
                 <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
                     <div>
-                        <p className="text-sm uppercase tracking-[0.28em] text-slate-400">Categorias</p>
-                        <h1 className="mt-2 text-4xl font-semibold text-slate-900">Organize seus produtos em categorias.</h1>
+                        <p className="text-sm uppercase tracking-[0.28em] text-slate-400">
+                            Categorias
+                        </p>
+                        <h1 className="mt-2 text-4xl font-semibold text-slate-900">
+                            Organize seus produtos em categorias.
+                        </h1>
                     </div>
                     <PrimaryButton
                         type="button"
@@ -239,7 +297,10 @@ export default function CategoriesIndex({ categories }: CategoriesPageProps) {
                 description={`${categories.length} categorias no sistema.`}
                 actions={
                     selectedRowKeys.length > 0 ? (
-                        <DangerButton type="button" onClick={deleteSelectedCategories}>
+                        <DangerButton
+                            type="button"
+                            onClick={deleteSelectedCategories}
+                        >
                             Excluir selecionadas ({selectedRowKeys.length})
                         </DangerButton>
                     ) : null
@@ -261,7 +322,8 @@ export default function CategoriesIndex({ categories }: CategoriesPageProps) {
                         pageSize: 12,
                         showSizeChanger: true,
                         pageSizeOptions: [12, 24, 48],
-                        showTotal: (total, range) => `${range[0]}-${range[1]} de ${total} categorias`,
+                        showTotal: (total, range) =>
+                            `${range[0]}-${range[1]} de ${total} categorias`,
                     }}
                     size="middle"
                     scroll={{ x: 1200 }}
@@ -284,7 +346,11 @@ export default function CategoriesIndex({ categories }: CategoriesPageProps) {
                             <div className="flex items-start gap-3">
                                 <Checkbox
                                     checked={mobileMeta.isSelected}
-                                    onChange={(event) => mobileMeta.toggleSelected(event.target.checked)}
+                                    onChange={(event) =>
+                                        mobileMeta.toggleSelected(
+                                            event.target.checked,
+                                        )
+                                    }
                                 />
 
                                 <button
@@ -298,9 +364,14 @@ export default function CategoriesIndex({ categories }: CategoriesPageProps) {
                                             <span className="flex items-center gap-3">
                                                 <span
                                                     className="h-6 w-6 rounded-md border border-slate-200"
-                                                    style={{ backgroundColor: record.color }}
+                                                    style={{
+                                                        backgroundColor:
+                                                            record.color,
+                                                    }}
                                                 />
-                                                <span className="truncate">{record.name}</span>
+                                                <span className="truncate">
+                                                    {record.name}
+                                                </span>
                                             </span>
                                         }
                                     />
@@ -308,11 +379,16 @@ export default function CategoriesIndex({ categories }: CategoriesPageProps) {
                                     <ResponsiveCardFields>
                                         <ResponsiveCardField
                                             label="Descrição:"
-                                            value={record.description || 'Sem descrição.'}
+                                            value={
+                                                record.description ||
+                                                'Sem descrição.'
+                                            }
                                         />
                                         <ResponsiveCardField
                                             label="Criada em:"
-                                            value={formatDate(record.created_at)}
+                                            value={formatDate(
+                                                record.created_at,
+                                            )}
                                         />
                                     </ResponsiveCardFields>
                                 </button>
@@ -329,7 +405,9 @@ export default function CategoriesIndex({ categories }: CategoriesPageProps) {
                 processing={editProcessing}
                 data={editData}
                 errors={editErrors}
-                onFieldChange={(field, value) => setEditData(field as keyof typeof editData, value as never)}
+                onFieldChange={(field, value) =>
+                    setEditData(field as keyof typeof editData, value as never)
+                }
                 title="Editar categoria"
                 description="Ajuste os dados da categoria."
                 saveLabel="Salvar alterações"
@@ -344,7 +422,9 @@ export default function CategoriesIndex({ categories }: CategoriesPageProps) {
                 processing={processing}
                 data={data}
                 errors={errors}
-                onFieldChange={(field, value) => setData(field as keyof typeof data, value as never)}
+                onFieldChange={(field, value) =>
+                    setData(field as keyof typeof data, value as never)
+                }
                 title="Nova categoria"
                 description="Crie categorias para organizar seus produtos."
                 saveLabel="Criar categoria"

@@ -2,22 +2,32 @@ import ApplicationLogo from '@/Components/ApplicationLogo';
 import { useAntdApp } from '@/hooks/useAntdApp';
 import { useAutoSyncOnFocus } from '@/hooks/useAutoSyncOnFocus';
 import { PageProps } from '@/types';
-import { Button, Drawer, Menu, type MenuProps } from 'antd';
 import { Link, router, usePage } from '@inertiajs/react';
+import { Button, Drawer, Menu, type MenuProps } from 'antd';
 import {
     Boxes,
+    CalendarDays,
     CircleDollarSign,
+    Landmark,
     LayoutDashboard,
     LogOut,
     Menu as MenuIcon,
     ReceiptText,
+    Repeat,
     ScrollText,
     Tags,
     UserCircle2,
     Wallet,
     type LucideIcon,
 } from 'lucide-react';
-import { PropsWithChildren, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import {
+    PropsWithChildren,
+    ReactNode,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 
 type NavigationItem = {
     key: string;
@@ -117,6 +127,13 @@ export default function AuthenticatedLayout({
 
     const navigation: NavigationItem[] = [
         {
+            key: 'month',
+            label: 'Meu mês',
+            href: route('month'),
+            active: route().current('month'),
+            icon: CalendarDays,
+        },
+        {
             key: 'dashboard',
             label: 'Dashboard',
             href: route('dashboard'),
@@ -136,6 +153,20 @@ export default function AuthenticatedLayout({
             href: route('financial.index'),
             active: route().current('financial.*'),
             icon: CircleDollarSign,
+        },
+        {
+            key: 'recurring',
+            label: 'Contas fixas',
+            href: route('recurring.index'),
+            active: route().current('recurring.*'),
+            icon: Repeat,
+        },
+        {
+            key: 'bank',
+            label: 'Open Finance',
+            href: route('bank.index'),
+            active: route().current('bank.*'),
+            icon: Landmark,
         },
         {
             key: 'categories',
@@ -220,9 +251,12 @@ export default function AuthenticatedLayout({
                     />
                 </aside>
 
-                <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[28px] border border-white/80 bg-white/78 shadow-[0_25px_80px_-40px_rgba(15,23,42,0.35)] backdrop-blur-xl lg:rounded-[32px]">
+                <div className="bg-white/78 flex min-w-0 flex-1 flex-col overflow-hidden rounded-[28px] border border-white/80 shadow-[0_25px_80px_-40px_rgba(15,23,42,0.35)] backdrop-blur-xl lg:rounded-[32px]">
                     <div className="flex items-center justify-between border-b border-slate-200/80 px-4 py-3 sm:px-6 lg:hidden">
-                        <Link href="/" className="flex min-w-0 items-center gap-3">
+                        <Link
+                            href="/"
+                            className="flex min-w-0 items-center gap-3"
+                        >
                             <ApplicationLogo className="h-10 w-10 shrink-0 text-slate-900" />
                             <div className="min-w-0">
                                 <p className="text-xs uppercase tracking-[0.25em] text-slate-400">
