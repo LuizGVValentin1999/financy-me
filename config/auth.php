@@ -6,6 +6,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Cadastro público
+    |--------------------------------------------------------------------------
+    |
+    | Com false, ninguém consegue criar conta pela tela de cadastro (nem para
+    | entrar numa casa existente). Depois de mudar, rode o optimize-clear.
+    |
+    */
+
+    'registration_enabled' => (bool) env('REGISTRATION_ENABLED', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Authentication Defaults
     |--------------------------------------------------------------------------
     |

@@ -12,11 +12,15 @@ use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
-    Route::get('register', [RegisteredUserController::class, 'create'])
-        ->name('register');
+    // Cadastro público: desligue com REGISTRATION_ENABLED=false no .env.
+    // Sem a rota, a tela de login também esconde o link "Criar conta".
+    if (config('auth.registration_enabled')) {
+        Route::get('register', [RegisteredUserController::class, 'create'])
+            ->name('register');
 
-    Route::post('register', [RegisteredUserController::class, 'store'])
-        ->middleware('throttle:house-join');
+        Route::post('register', [RegisteredUserController::class, 'store'])
+            ->middleware('throttle:house-join');
+    }
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');

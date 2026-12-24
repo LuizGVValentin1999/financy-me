@@ -63,6 +63,18 @@ O ideal e o servidor apontar para:
 
 Se a hospedagem não permitir isso, a raiz precisa se comportar como a `public`.
 
+## Cadastro público
+
+Por padrão qualquer pessoa pode criar conta. Para fechar:
+
+```env
+REGISTRATION_ENABLED=false
+```
+
+Depois rode o `optimize-clear`. A rota `/register` deixa de existir e o link "Criar conta" some do login. Quem já tem conta continua entrando normalmente.
+
+Para alguém novo da família entrar numa casa, ligue de novo (`true`), faça o cadastro e desligue.
+
 ## Caso de hospedagem sem terminal
 
 O projeto possui rotas operacionais:
