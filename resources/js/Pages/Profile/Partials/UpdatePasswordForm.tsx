@@ -2,8 +2,8 @@ import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
-import { Typography } from 'antd';
 import { useForm } from '@inertiajs/react';
+import { Typography } from 'antd';
 import { FormEventHandler, useRef } from 'react';
 
 export default function UpdatePasswordForm({
@@ -51,7 +51,7 @@ export default function UpdatePasswordForm({
     return (
         <section className={className}>
             <header>
-                <h2 className="text-lg font-medium text-gray-900">
+                <h2 className="text-xl font-semibold text-slate-900">
                     Alterar senha
                 </h2>
 
@@ -61,7 +61,11 @@ export default function UpdatePasswordForm({
                 </p>
             </header>
 
-            <form noValidate onSubmit={updatePassword} className="mt-6 space-y-6">
+            <form
+                noValidate
+                onSubmit={updatePassword}
+                className="mt-6 space-y-6"
+            >
                 <div>
                     <InputLabel
                         htmlFor="current_password"

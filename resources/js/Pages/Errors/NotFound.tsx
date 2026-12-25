@@ -10,7 +10,7 @@ export default function NotFound() {
                     <p className="text-sm uppercase tracking-[0.28em] text-slate-400">
                         Erro 404
                     </p>
-                    <h1 className="mt-2 text-4xl font-semibold text-slate-900">
+                    <h1 className="mt-2 text-[1.75rem] font-semibold leading-tight text-slate-900 sm:text-4xl">
                         Página não encontrada
                     </h1>
                 </div>

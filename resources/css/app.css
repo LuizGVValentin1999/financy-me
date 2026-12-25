@@ -12,9 +12,9 @@
         --app-ant-border-hover: #dcc7b2;
         --app-ant-text: #475569;
         --app-ant-text-soft: #94a3b8;
-        --ant-color-primary: #6f8ea8;
-        --ant-color-primary-hover: #7f9cb4;
-        --ant-color-primary-active: #5b7891;
+        --ant-color-primary: #5b7891;
+        --ant-color-primary-hover: #6a87a0;
+        --ant-color-primary-active: #4a6680;
         --app-ant-accent: var(--ant-color-primary);
         --app-ant-accent-strong: var(--ant-color-primary-active);
         --app-ant-accent-soft: rgba(111, 142, 168, 0.14);
@@ -125,13 +125,34 @@
     }
 
     .app-ant-menu .ant-menu-item {
-        height: 52px;
-        margin: 0 0 10px !important;
-        border-radius: 18px;
+        height: 44px;
+        margin: 0 0 4px !important;
+        border-radius: 16px;
         color: rgb(203 213 225) !important;
         font-size: 14px;
         font-weight: 700;
-        line-height: 52px;
+        line-height: 44px;
+    }
+
+    .app-ant-menu .ant-menu-item-group-title {
+        padding: 14px 16px 6px !important;
+        color: rgb(100 116 139) !important;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+    }
+
+    .app-no-scrollbar {
+        scrollbar-width: none;
+    }
+
+    .app-no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .app-bottom-nav {
+        padding-bottom: var(--app-safe-bottom, 0px);
     }
 
     .app-ant-menu .ant-menu-item .ant-menu-item-icon,
@@ -525,6 +546,26 @@
         .ant-input-affix-wrapper,
         .ant-picker {
             min-height: 40px !important;
+        }
+
+        /* O input dentro do wrapper (busca com "limpar", senha) não pode
+           ganhar os 40px de novo: isso dobrava a altura do campo. */
+        .ant-input-affix-wrapper > .ant-input,
+        .ant-input-affix-wrapper > input,
+        .ant-input-number-input-wrap > input {
+            min-height: 0 !important;
+        }
+
+        /* iOS dá zoom na tela ao focar campo com fonte menor que 16px. */
+        input.ant-input,
+        .ant-input-affix-wrapper > input,
+        textarea,
+        textarea.ant-input,
+        .ant-input-number-input,
+        .ant-select-selection-search-input,
+        .ant-picker-input > input,
+        input:where([type='text'], [type='email'], [type='password'], [type='number'], [type='search'], [type='tel'], [type='date']) {
+            font-size: 16px !important;
         }
 
         .ant-select-single .ant-select-selector {

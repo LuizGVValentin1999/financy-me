@@ -74,6 +74,47 @@ class PluggyClient
     }
 
     /**
+     * Investimentos do item (renda fixa, fundos, ações, previdência...).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function listInvestments(string $itemId): array
+    {
+        return $this->paged('/investments', ['itemId' => $itemId]);
+    }
+
+    /**
+     * Movimentações de um investimento (aplicação, resgate, proventos...).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function listInvestmentTransactions(string $investmentId, string $from): array
+    {
+        return $this->paged('/investments/'.rawurlencode($investmentId).'/transactions', ['from' => $from]);
+    }
+
+    /**
+     * Endpoints com paginação por número de página (page/totalPages).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function paged(string $path, array $query): array
+    {
+        $results = [];
+
+        for ($page = 1; $page <= self::MAX_TRANSACTION_PAGES; $page++) {
+            $response = $this->get($path, [...$query, 'page' => $page, 'pageSize' => 500]);
+            array_push($results, ...($response->json('results') ?? []));
+
+            if ($page >= (int) ($response->json('totalPages') ?? 1)) {
+                return $results;
+            }
+        }
+
+        throw new PluggyException('O banco devolveu dados demais de uma vez. Tente sincronizar de novo mais tarde.');
+    }
+
+    /**
      * Nomes das categorias em português: o Pluggy manda a categoria da
      * transação em inglês ("Groceries") e traduz no /categories.
      * Buscado na sincronização; a tela só lê do cache.

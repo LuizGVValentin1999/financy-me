@@ -3,8 +3,6 @@ import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
 import {
     ResponsiveCard,
-    ResponsiveCardField,
-    ResponsiveCardFields,
     ResponsiveCardHeader,
     ResponsiveCardPill,
     ResponsiveCardPills,
@@ -15,7 +13,7 @@ import SectionCard from '@/Components/SectionCard';
 import TableTextFilterDropdown from '@/Components/TableTextFilterDropdown';
 import { useAntdApp } from '@/hooks/useAntdApp';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { todayDateInputValue } from '@/lib/date';
+import { relativeDayLabel, todayDateInputValue } from '@/lib/date';
 import { formatCurrency, formatDate } from '@/lib/format';
 import FinancialEntryModal from '@/Pages/Financial/components/FinancialEntryModal';
 import type {
@@ -28,6 +26,16 @@ import { Button, Checkbox, Select, Space, Tag } from 'antd';
 import type { ColumnsType, FilterDropdownProps } from 'antd/es/table/interface';
 import dayjs from 'dayjs';
 import { FormEvent, Key, useMemo, useState } from 'react';
+
+type QuickFilter = 'all' | 'outflow' | 'inflow' | 'pending' | 'month';
+
+const QUICK_FILTERS: Array<{ value: QuickFilter; label: string }> = [
+    { value: 'all', label: 'Todos' },
+    { value: 'month', label: 'Este mês' },
+    { value: 'outflow', label: 'Saídas' },
+    { value: 'inflow', label: 'Entradas' },
+    { value: 'pending', label: 'A pagar/receber' },
+];
 
 function statusTag(record: {
     status: 'paid' | 'planned';
@@ -64,6 +72,7 @@ export default function FinancialIndex({
     const [selectedRowKeys, setSelectedRowKeys] = useState<Key[]>([]);
     const [periodStartDate, setPeriodStartDate] = useState('');
     const [periodEndDate, setPeriodEndDate] = useState('');
+    const [quickFilter, setQuickFilter] = useState<QuickFilter>('all');
     const { message, modal } = useAntdApp();
 
     const { data, setData, post, processing, errors, reset, clearErrors } =
@@ -71,7 +80,7 @@ export default function FinancialIndex({
             account_id: '',
             category_id: '',
             direction: 'outflow' as 'inflow' | 'outflow',
-            amount: '0',
+            amount: '',
             moved_at: todayDateInputValue(),
             description: '',
             status: 'paid' as 'paid' | 'planned',
@@ -89,7 +98,7 @@ export default function FinancialIndex({
         account_id: '',
         category_id: '',
         direction: 'outflow' as 'inflow' | 'outflow',
-        amount: '0',
+        amount: '',
         moved_at: '',
         description: '',
         status: 'paid' as 'paid' | 'planned',
@@ -107,7 +116,7 @@ export default function FinancialIndex({
         post(route('financial.store'), {
             preserveScroll: true,
             onSuccess: () => {
-                message.info('Lançamento criado com sucesso!');
+                message.success('Lançamento criado com sucesso!');
                 reset();
                 setIsCreateModalOpen(false);
             },
@@ -152,7 +161,7 @@ export default function FinancialIndex({
         patch(route('financial.update', editingEntry.id), {
             preserveScroll: true,
             onSuccess: () => {
-                message.info('Lançamento atualizado com sucesso!');
+                message.success('Lançamento atualizado com sucesso!');
                 closeEditModal();
             },
             onError: () => message.error('Erro ao atualizar lançamento'),
@@ -173,7 +182,7 @@ export default function FinancialIndex({
                 router.delete(route('financial.destroy', editingEntry.id), {
                     preserveScroll: true,
                     onSuccess: () => {
-                        message.info('Lançamento excluído com sucesso!');
+                        message.success('Lançamento excluído com sucesso!');
                         closeEditModal();
                     },
                     onError: () => message.error('Erro ao excluir lançamento'),
@@ -204,7 +213,7 @@ export default function FinancialIndex({
                     },
                     preserveScroll: true,
                     onSuccess: () => {
-                        message.info(
+                        message.success(
                             `${selectedRowKeys.length} lançamentos excluídos com sucesso!`,
                         );
                         setSelectedRowKeys([]);
@@ -282,6 +291,26 @@ export default function FinancialIndex({
     const filteredEntries = useMemo(
         () =>
             entries.filter((entry) => {
+                if (
+                    quickFilter === 'outflow' &&
+                    entry.direction !== 'outflow'
+                ) {
+                    return false;
+                }
+                if (quickFilter === 'inflow' && entry.direction !== 'inflow') {
+                    return false;
+                }
+                if (quickFilter === 'pending' && entry.status !== 'planned') {
+                    return false;
+                }
+                if (
+                    quickFilter === 'month' &&
+                    entry.moved_at?.slice(0, 7) !==
+                        todayDateInputValue().slice(0, 7)
+                ) {
+                    return false;
+                }
+
                 if (!entry.moved_at) {
                     return !periodStartDate && !periodEndDate;
                 }
@@ -298,7 +327,7 @@ export default function FinancialIndex({
 
                 return true;
             }),
-        [entries, periodEndDate, periodStartDate],
+        [entries, periodEndDate, periodStartDate, quickFilter],
     );
 
     const dataSource: EntryTableRecord[] = filteredEntries.map((entry) => ({
@@ -450,7 +479,7 @@ export default function FinancialIndex({
                         <p className="text-sm uppercase tracking-[0.28em] text-slate-400">
                             Financeiro
                         </p>
-                        <h1 className="mt-2 text-4xl font-semibold text-slate-900">
+                        <h1 className="mt-2 text-[1.75rem] font-semibold leading-tight text-slate-900 sm:text-4xl">
                             Entradas e saídas das contas.
                         </h1>
                     </div>
@@ -508,12 +537,58 @@ export default function FinancialIndex({
                     </div>
                 }
             >
+                <div
+                    className="app-no-scrollbar -mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1"
+                    role="group"
+                    aria-label="Filtros rápidos"
+                >
+                    {QUICK_FILTERS.map((filter) => (
+                        <button
+                            key={filter.value}
+                            type="button"
+                            aria-pressed={quickFilter === filter.value}
+                            onClick={() => setQuickFilter(filter.value)}
+                            className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
+                                quickFilter === filter.value
+                                    ? 'border-slate-900 bg-slate-900 text-white'
+                                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                            }`}
+                        >
+                            {filter.label}
+                        </button>
+                    ))}
+                </div>
+
                 <ResponsiveDataTable<EntryTableRecord>
                     rowKey="key"
                     columns={columns}
                     dataSource={dataSource}
                     searchEnabled
-                    searchPlaceholder="Buscar por descrição, conta, categoria ou data"
+                    searchPlaceholder="Buscar por descrição, conta ou categoria"
+                    mobileGroupBy={(record) => record.moved_at ?? ''}
+                    mobileGroupHeader={(day, records) => {
+                        const total = records.reduce(
+                            (sum, item) =>
+                                sum +
+                                (item.direction === 'inflow'
+                                    ? item.amount
+                                    : -item.amount),
+                            0,
+                        );
+                        return (
+                            <>
+                                <span className="text-sm font-semibold text-slate-700">
+                                    {relativeDayLabel(day || null)}
+                                </span>
+                                <span
+                                    className={`text-sm font-semibold ${total < 0 ? 'text-red-600' : 'text-green-700'}`}
+                                >
+                                    {total < 0 ? '-' : '+'}{' '}
+                                    {formatCurrency(Math.abs(total))}
+                                </span>
+                            </>
+                        );
+                    }}
                     searchFields={[
                         'description',
                         'account.name',
@@ -585,20 +660,17 @@ export default function FinancialIndex({
                                         onClick={() => openEditModal(record)}
                                     >
                                         <ResponsiveCardHeader
-                                            eyebrow={
-                                                <span className="inline-flex items-center gap-2">
-                                                    {formatDate(
-                                                        record.moved_at,
-                                                    )}
-                                                    {record.status === 'planned'
-                                                        ? statusTag(record)
-                                                        : null}
-                                                </span>
-                                            }
                                             title={
                                                 record.description ||
                                                 'Sem descrição'
                                             }
+                                            subtitle={[
+                                                record.account?.name ??
+                                                    'Sem conta',
+                                                record.category?.name,
+                                            ]
+                                                .filter(Boolean)
+                                                .join(' · ')}
                                             trailing={
                                                 <span
                                                     className={`rounded-full px-3 py-1 text-sm font-semibold ${
@@ -619,34 +691,19 @@ export default function FinancialIndex({
                                             }
                                         />
 
-                                        <ResponsiveCardPills>
-                                            <ResponsiveCardPill tone="warm">
-                                                {record.direction === 'inflow'
-                                                    ? 'Entrada'
-                                                    : 'Saída'}
-                                            </ResponsiveCardPill>
-                                            <ResponsiveCardPill>
-                                                {originLabel}
-                                            </ResponsiveCardPill>
-                                        </ResponsiveCardPills>
-
-                                        <ResponsiveCardFields>
-                                            <ResponsiveCardField
-                                                label="Conta:"
-                                                value={
-                                                    record.account
-                                                        ? `${record.account.code} - ${record.account.name}`
-                                                        : '--'
-                                                }
-                                            />
-                                            <ResponsiveCardField
-                                                label="Categoria:"
-                                                value={
-                                                    record.category?.name ??
-                                                    '--'
-                                                }
-                                            />
-                                        </ResponsiveCardFields>
+                                        {record.status === 'planned' ||
+                                        record.origin !== 'manual' ? (
+                                            <ResponsiveCardPills>
+                                                {record.status === 'planned'
+                                                    ? statusTag(record)
+                                                    : null}
+                                                {record.origin !== 'manual' ? (
+                                                    <ResponsiveCardPill>
+                                                        {originLabel}
+                                                    </ResponsiveCardPill>
+                                                ) : null}
+                                            </ResponsiveCardPills>
+                                        ) : null}
                                     </button>
                                 </div>
                             </ResponsiveCard>

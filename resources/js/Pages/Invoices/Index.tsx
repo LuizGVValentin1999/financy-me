@@ -54,7 +54,11 @@ const buildPageNumbers = (currentPage: number, lastPage: number) => {
     return Array.from({ length: end - start + 1 }, (_, index) => start + index);
 };
 
-export default function InvoicesIndex({ stats, invoices, pagination }: InvoicesPageProps) {
+export default function InvoicesIndex({
+    stats,
+    invoices,
+    pagination,
+}: InvoicesPageProps) {
     const { message, modal } = useAntdApp();
     const pageNumbers = buildPageNumbers(
         pagination.current_page,
@@ -64,13 +68,15 @@ export default function InvoicesIndex({ stats, invoices, pagination }: InvoicesP
     const deleteInvoice = (invoiceId: number) => {
         modal.confirm({
             title: 'Confirmar exclusão',
-            content: 'Excluir esta nota fiscal? Isso vai remover também as compras e os lançamentos financeiros gerados por ela.',
+            content:
+                'Excluir esta nota fiscal? Isso vai remover também as compras e os lançamentos financeiros gerados por ela.',
             okText: 'Sim',
             cancelText: 'Não',
             onOk: () => {
                 router.delete(route('invoices.destroy', invoiceId), {
                     preserveScroll: true,
-                    onSuccess: () => message.info('Nota fiscal excluída com sucesso!'),
+                    onSuccess: () =>
+                        message.success('Nota fiscal excluída com sucesso!'),
                     onError: () => message.error('Erro ao excluir nota fiscal'),
                 });
             },
@@ -85,7 +91,7 @@ export default function InvoicesIndex({ stats, invoices, pagination }: InvoicesP
                         <p className="text-sm uppercase tracking-[0.28em] text-slate-400">
                             Notas fiscais
                         </p>
-                        <h1 className="mt-2 text-4xl font-semibold text-slate-900">
+                        <h1 className="mt-2 text-[1.75rem] font-semibold leading-tight text-slate-900 sm:text-4xl">
                             Histórico das NFC-e importadas.
                         </h1>
                         <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
@@ -106,7 +112,7 @@ export default function InvoicesIndex({ stats, invoices, pagination }: InvoicesP
             <Head title="Notas fiscais" />
 
             <div className="space-y-6">
-                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
                     <StatCard
                         label="Notas fiscais"
                         value={String(stats.count)}
@@ -140,11 +146,11 @@ export default function InvoicesIndex({ stats, invoices, pagination }: InvoicesP
                         <div className="space-y-4">
                             <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500">
                                 <span>
-                                    Mostrando {pagination.from ?? 0} a {pagination.to ?? 0} de {pagination.total} notas.
+                                    Mostrando {pagination.from ?? 0} a{' '}
+                                    {pagination.to ?? 0} de {pagination.total}{' '}
+                                    notas.
                                 </span>
-                                <span>
-                                    {pagination.per_page} por pagina
-                                </span>
+                                <span>{pagination.per_page} por pagina</span>
                             </div>
 
                             {invoices.map((invoice) => (
@@ -160,12 +166,15 @@ export default function InvoicesIndex({ stats, invoices, pagination }: InvoicesP
                                                         {invoice.store_name}
                                                     </p>
                                                     <span className="rounded-full bg-[#eef7f7] px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-700">
-                                                        {invoice.items_count} itens
+                                                        {invoice.items_count}{' '}
+                                                        itens
                                                     </span>
                                                 </div>
 
                                                 <p className="mt-2 text-sm text-slate-500">
-                                                    {formatDate(invoice.issued_at)}
+                                                    {formatDate(
+                                                        invoice.issued_at,
+                                                    )}
                                                     {invoice.invoice_number
                                                         ? ` • nota ${invoice.invoice_number}`
                                                         : ''}
@@ -220,7 +229,9 @@ export default function InvoicesIndex({ stats, invoices, pagination }: InvoicesP
                                         <div className="mb-4 flex justify-end">
                                             <button
                                                 type="button"
-                                                onClick={() => deleteInvoice(invoice.id)}
+                                                onClick={() =>
+                                                    deleteInvoice(invoice.id)
+                                                }
                                                 className="inline-flex items-center rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-red-700 transition hover:bg-red-100"
                                             >
                                                 Excluir nota
@@ -237,7 +248,9 @@ export default function InvoicesIndex({ stats, invoices, pagination }: InvoicesP
                                                 </p>
                                                 {invoice.receipt_url && (
                                                     <a
-                                                        href={invoice.receipt_url}
+                                                        href={
+                                                            invoice.receipt_url
+                                                        }
                                                         target="_blank"
                                                         rel="noreferrer"
                                                         className="mt-3 inline-flex text-sm font-semibold text-[#1e7a8a]"
@@ -267,50 +280,54 @@ export default function InvoicesIndex({ stats, invoices, pagination }: InvoicesP
                                                     </tr>
                                                 </thead>
                                                 <tbody className="divide-y divide-slate-100">
-                                                    {invoice.items.map((item) => (
-                                                        <tr key={item.id}>
-                                                            <td className="py-4">
-                                                                <div>
-                                                                    <p
-                                                                        className={`font-semibold ${
-                                                                            item.is_discount
-                                                                                ? 'text-[#be3d2a]'
-                                                                                : 'text-slate-900'
-                                                                        }`}
-                                                                    >
-                                                                        {item.product ??
-                                                                            'Produto removido'}
-                                                                    </p>
-                                                                    {item.notes && (
-                                                                        <p className="mt-1 line-clamp-2 text-slate-500">
-                                                                            {item.notes}
+                                                    {invoice.items.map(
+                                                        (item) => (
+                                                            <tr key={item.id}>
+                                                                <td className="py-4">
+                                                                    <div>
+                                                                        <p
+                                                                            className={`font-semibold ${
+                                                                                item.is_discount
+                                                                                    ? 'text-[#be3d2a]'
+                                                                                    : 'text-slate-900'
+                                                                            }`}
+                                                                        >
+                                                                            {item.product ??
+                                                                                'Produto removido'}
                                                                         </p>
+                                                                        {item.notes && (
+                                                                            <p className="mt-1 line-clamp-2 text-slate-500">
+                                                                                {
+                                                                                    item.notes
+                                                                                }
+                                                                            </p>
+                                                                        )}
+                                                                    </div>
+                                                                </td>
+                                                                <td className="py-4 text-slate-600">
+                                                                    {item.is_discount
+                                                                        ? '--'
+                                                                        : `${formatQuantity(item.quantity)} ${item.unit ?? ''}`}
+                                                                </td>
+                                                                <td className="py-4 text-slate-600">
+                                                                    {formatCurrency(
+                                                                        item.unit_price,
                                                                     )}
-                                                                </div>
-                                                            </td>
-                                                            <td className="py-4 text-slate-600">
-                                                                {item.is_discount
-                                                                    ? '--'
-                                                                    : `${formatQuantity(item.quantity)} ${item.unit ?? ''}`}
-                                                            </td>
-                                                            <td className="py-4 text-slate-600">
-                                                                {formatCurrency(
-                                                                    item.unit_price,
-                                                                )}
-                                                            </td>
-                                                            <td
-                                                                className={`py-4 font-semibold ${
-                                                                    item.is_discount
-                                                                        ? 'text-[#be3d2a]'
-                                                                        : 'text-slate-900'
-                                                                }`}
-                                                            >
-                                                                {formatCurrency(
-                                                                    item.total_amount,
-                                                                )}
-                                                            </td>
-                                                        </tr>
-                                                    ))}
+                                                                </td>
+                                                                <td
+                                                                    className={`py-4 font-semibold ${
+                                                                        item.is_discount
+                                                                            ? 'text-[#be3d2a]'
+                                                                            : 'text-slate-900'
+                                                                    }`}
+                                                                >
+                                                                    {formatCurrency(
+                                                                        item.total_amount,
+                                                                    )}
+                                                                </td>
+                                                            </tr>
+                                                        ),
+                                                    )}
                                                 </tbody>
                                             </table>
                                         </div>
@@ -321,18 +338,28 @@ export default function InvoicesIndex({ stats, invoices, pagination }: InvoicesP
                             {pagination.last_page > 1 ? (
                                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-slate-200 bg-white px-4 py-4">
                                     <div className="text-sm text-slate-500">
-                                        Pagina {pagination.current_page} de {pagination.last_page}
+                                        Pagina {pagination.current_page} de{' '}
+                                        {pagination.last_page}
                                     </div>
 
                                     <div className="flex flex-wrap items-center gap-2">
                                         <button
                                             type="button"
-                                            disabled={pagination.current_page === 1}
+                                            disabled={
+                                                pagination.current_page === 1
+                                            }
                                             onClick={() =>
                                                 router.get(
                                                     route('invoices.index'),
-                                                    { page: pagination.current_page - 1 },
-                                                    { preserveScroll: true, preserveState: true },
+                                                    {
+                                                        page:
+                                                            pagination.current_page -
+                                                            1,
+                                                    },
+                                                    {
+                                                        preserveScroll: true,
+                                                        preserveState: true,
+                                                    },
                                                 )
                                             }
                                             className="inline-flex items-center rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition disabled:cursor-not-allowed disabled:opacity-40"
@@ -346,9 +373,14 @@ export default function InvoicesIndex({ stats, invoices, pagination }: InvoicesP
                                                     type="button"
                                                     onClick={() =>
                                                         router.get(
-                                                            route('invoices.index'),
+                                                            route(
+                                                                'invoices.index',
+                                                            ),
                                                             { page: 1 },
-                                                            { preserveScroll: true, preserveState: true },
+                                                            {
+                                                                preserveScroll: true,
+                                                                preserveState: true,
+                                                            },
                                                         )
                                                     }
                                                     className="inline-flex h-10 min-w-10 items-center justify-center rounded-full border border-slate-200 px-3 text-sm font-semibold text-slate-600"
@@ -356,7 +388,9 @@ export default function InvoicesIndex({ stats, invoices, pagination }: InvoicesP
                                                     1
                                                 </button>
                                                 {pageNumbers[0] > 2 ? (
-                                                    <span className="px-1 text-slate-400">...</span>
+                                                    <span className="px-1 text-slate-400">
+                                                        ...
+                                                    </span>
                                                 ) : null}
                                             </>
                                         ) : null}
@@ -369,11 +403,15 @@ export default function InvoicesIndex({ stats, invoices, pagination }: InvoicesP
                                                     router.get(
                                                         route('invoices.index'),
                                                         { page },
-                                                        { preserveScroll: true, preserveState: true },
+                                                        {
+                                                            preserveScroll: true,
+                                                            preserveState: true,
+                                                        },
                                                     )
                                                 }
                                                 className={`inline-flex h-10 min-w-10 items-center justify-center rounded-full px-3 text-sm font-semibold transition ${
-                                                    page === pagination.current_page
+                                                    page ===
+                                                    pagination.current_page
                                                         ? 'bg-slate-900 text-white'
                                                         : 'border border-slate-200 text-slate-600'
                                                 }`}
@@ -382,18 +420,31 @@ export default function InvoicesIndex({ stats, invoices, pagination }: InvoicesP
                                             </button>
                                         ))}
 
-                                        {pageNumbers[pageNumbers.length - 1] < pagination.last_page ? (
+                                        {pageNumbers[pageNumbers.length - 1] <
+                                        pagination.last_page ? (
                                             <>
-                                                {pageNumbers[pageNumbers.length - 1] < pagination.last_page - 1 ? (
-                                                    <span className="px-1 text-slate-400">...</span>
+                                                {pageNumbers[
+                                                    pageNumbers.length - 1
+                                                ] <
+                                                pagination.last_page - 1 ? (
+                                                    <span className="px-1 text-slate-400">
+                                                        ...
+                                                    </span>
                                                 ) : null}
                                                 <button
                                                     type="button"
                                                     onClick={() =>
                                                         router.get(
-                                                            route('invoices.index'),
-                                                            { page: pagination.last_page },
-                                                            { preserveScroll: true, preserveState: true },
+                                                            route(
+                                                                'invoices.index',
+                                                            ),
+                                                            {
+                                                                page: pagination.last_page,
+                                                            },
+                                                            {
+                                                                preserveScroll: true,
+                                                                preserveState: true,
+                                                            },
                                                         )
                                                     }
                                                     className="inline-flex h-10 min-w-10 items-center justify-center rounded-full border border-slate-200 px-3 text-sm font-semibold text-slate-600"
@@ -405,12 +456,22 @@ export default function InvoicesIndex({ stats, invoices, pagination }: InvoicesP
 
                                         <button
                                             type="button"
-                                            disabled={pagination.current_page === pagination.last_page}
+                                            disabled={
+                                                pagination.current_page ===
+                                                pagination.last_page
+                                            }
                                             onClick={() =>
                                                 router.get(
                                                     route('invoices.index'),
-                                                    { page: pagination.current_page + 1 },
-                                                    { preserveScroll: true, preserveState: true },
+                                                    {
+                                                        page:
+                                                            pagination.current_page +
+                                                            1,
+                                                    },
+                                                    {
+                                                        preserveScroll: true,
+                                                        preserveState: true,
+                                                    },
                                                 )
                                             }
                                             className="inline-flex items-center rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition disabled:cursor-not-allowed disabled:opacity-40"

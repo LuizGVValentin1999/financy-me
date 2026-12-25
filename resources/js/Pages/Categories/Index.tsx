@@ -69,7 +69,7 @@ export default function CategoriesIndex({ categories }: CategoriesPageProps) {
         post(route('categories.store'), {
             preserveScroll: true,
             onSuccess: () => {
-                message.info('Categoria criada com sucesso!');
+                message.success('Categoria criada com sucesso!');
                 reset();
                 setIsCreateModalOpen(false);
             },
@@ -108,7 +108,7 @@ export default function CategoriesIndex({ categories }: CategoriesPageProps) {
         patch(route('categories.update', editingCategory.id), {
             preserveScroll: true,
             onSuccess: () => {
-                message.info('Categoria atualizada com sucesso!');
+                message.success('Categoria atualizada com sucesso!');
                 closeEditModal();
             },
             onError: () => message.error('Erro ao atualizar categoria'),
@@ -134,7 +134,7 @@ export default function CategoriesIndex({ categories }: CategoriesPageProps) {
                             return;
                         }
 
-                        message.info('Categoria excluída com sucesso!');
+                        message.success('Categoria excluída com sucesso!');
                         closeEditModal();
                     },
                     onError: () => message.error('Erro ao excluir categoria'),
@@ -168,7 +168,7 @@ export default function CategoriesIndex({ categories }: CategoriesPageProps) {
                             return;
                         }
 
-                        message.info(
+                        message.success(
                             `${selectedRowKeys.length} categorias excluídas com sucesso!`,
                         );
                         setSelectedRowKeys([]);
@@ -276,7 +276,7 @@ export default function CategoriesIndex({ categories }: CategoriesPageProps) {
                         <p className="text-sm uppercase tracking-[0.28em] text-slate-400">
                             Categorias
                         </p>
-                        <h1 className="mt-2 text-4xl font-semibold text-slate-900">
+                        <h1 className="mt-2 text-[1.75rem] font-semibold leading-tight text-slate-900 sm:text-4xl">
                             Organize seus produtos em categorias.
                         </h1>
                     </div>

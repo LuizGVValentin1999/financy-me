@@ -20,7 +20,7 @@ test('new users can register', function () {
 
     $response->assertSessionHasNoErrors();
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('month', absolute: false));
 });
 
 test('registration can be turned off', function () {

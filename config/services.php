@@ -35,6 +35,12 @@ return [
         'client_secret' => env('PLUGGY_CLIENT_SECRET'),
     ],
 
+    // Menor Preço do Nota Paraná: região usada no atalho "Ver no Menor Preço"
+    // (geohash; o padrão é Campo Largo/PR). Ache o da sua cidade em geohash.org.
+    'menor_preco' => [
+        'local' => env('MENOR_PRECO_LOCAL', '6gkz0v'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

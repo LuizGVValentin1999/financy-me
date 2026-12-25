@@ -2,8 +2,6 @@ import FormEntityModal from '@/Components/FormEntityModal';
 import InputLabel from '@/Components/InputLabel';
 import Modal from '@/Components/Modal';
 import PrimaryButton from '@/Components/PrimaryButton';
-import ResponsiveDataTable from '@/Components/ResponsiveDataTable';
-import SecondaryButton from '@/Components/SecondaryButton';
 import {
     ResponsiveCard,
     ResponsiveCardField,
@@ -12,6 +10,8 @@ import {
     ResponsiveCardPill,
     ResponsiveCardPills,
 } from '@/Components/responsive-table/ResponsiveCard';
+import ResponsiveDataTable from '@/Components/ResponsiveDataTable';
+import SecondaryButton from '@/Components/SecondaryButton';
 import SectionCard from '@/Components/SectionCard';
 import StatCard from '@/Components/StatCard';
 import TableTextFilterDropdown from '@/Components/TableTextFilterDropdown';
@@ -106,7 +106,11 @@ interface DashboardProps {
         category: { id: number; name: string; color: string } | null;
         current_stock: number;
         direction: 'inflow' | 'outflow';
-        origin: 'manual_purchase' | 'invoice_purchase' | 'manual_withdrawal' | string;
+        origin:
+            | 'manual_purchase'
+            | 'invoice_purchase'
+            | 'manual_withdrawal'
+            | string;
         quantity: number;
         moved_at: string | null;
         notes: string | null;
@@ -181,8 +185,9 @@ const stockMovementOriginLabel = (origin: StockMovementRow['origin']) => {
     return origin;
 };
 
-const stockMovementDirectionLabel = (direction: StockMovementRow['direction']) =>
-    direction === 'inflow' ? 'Entrada' : 'Saída';
+const stockMovementDirectionLabel = (
+    direction: StockMovementRow['direction'],
+) => (direction === 'inflow' ? 'Entrada' : 'Saída');
 
 const accountMovementOriginLabel = (origin: string) => {
     if (origin === 'manual') return 'Lançamento manual';
@@ -193,8 +198,9 @@ const accountMovementOriginLabel = (origin: string) => {
     return origin;
 };
 
-const accountMovementDirectionLabel = (direction: AccountMovementRow['direction']) =>
-    direction === 'inflow' ? 'Entrada' : 'Saída';
+const accountMovementDirectionLabel = (
+    direction: AccountMovementRow['direction'],
+) => (direction === 'inflow' ? 'Entrada' : 'Saída');
 
 const formatMovementMoment = (value: string | null) => {
     if (!value) {
@@ -227,12 +233,16 @@ export default function Dashboard({
     stockMovements,
     accountMovements,
 }: DashboardProps) {
-    const [activeTab, setActiveTab] = useState<'expenses' | 'consumption' | 'accounts'>('expenses');
+    const [activeTab, setActiveTab] = useState<
+        'expenses' | 'consumption' | 'accounts'
+    >('expenses');
     const [search, setSearch] = useState('');
     const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
     const [isApplyingFilters, setIsApplyingFilters] = useState(false);
-    const [selectedConsumptionProduct, setSelectedConsumptionProduct] = useState<ConsumptionSummaryRow | null>(null);
-    const [selectedAccountSummary, setSelectedAccountSummary] = useState<AccountMovementSummaryRow | null>(null);
+    const [selectedConsumptionProduct, setSelectedConsumptionProduct] =
+        useState<ConsumptionSummaryRow | null>(null);
+    const [selectedAccountSummary, setSelectedAccountSummary] =
+        useState<AccountMovementSummaryRow | null>(null);
     const [draftFilters, setDraftFilters] = useState<FilterDraftState>({
         start_date: filters.start_date,
         end_date: filters.end_date,
@@ -252,7 +262,8 @@ export default function Dashboard({
     }, [filters]);
 
     const categoryNameById = useMemo(
-        () => new Map(categories.map((category) => [category.id, category.name])),
+        () =>
+            new Map(categories.map((category) => [category.id, category.name])),
         [categories],
     );
     const accountNameById = useMemo(
@@ -348,7 +359,9 @@ export default function Dashboard({
             const searchable = [
                 entry.product_name,
                 entry.category?.name ?? '',
-                entry.account ? `${entry.account.code} ${entry.account.name}` : '',
+                entry.account
+                    ? `${entry.account.code} ${entry.account.name}`
+                    : '',
                 entry.invoice_reference ?? '',
                 sourceLabel(entry.source),
                 typeLabel(entry.product_type),
@@ -425,11 +438,23 @@ export default function Dashboard({
             current.withdrawals_count += 1;
             current.current_stock = movement.current_stock;
 
-            if (movement.moved_at && (!current.first_output_at || dayjs(movement.moved_at).isBefore(dayjs(current.first_output_at)))) {
+            if (
+                movement.moved_at &&
+                (!current.first_output_at ||
+                    dayjs(movement.moved_at).isBefore(
+                        dayjs(current.first_output_at),
+                    ))
+            ) {
                 current.first_output_at = movement.moved_at;
             }
 
-            if (movement.moved_at && (!current.last_output_at || dayjs(movement.moved_at).isAfter(dayjs(current.last_output_at)))) {
+            if (
+                movement.moved_at &&
+                (!current.last_output_at ||
+                    dayjs(movement.moved_at).isAfter(
+                        dayjs(current.last_output_at),
+                    ))
+            ) {
                 current.last_output_at = movement.moved_at;
             }
         }
@@ -455,7 +480,9 @@ export default function Dashboard({
                 }
 
                 const searchable = [
-                    movement.account ? `${movement.account.code} ${movement.account.name}` : '',
+                    movement.account
+                        ? `${movement.account.code} ${movement.account.name}`
+                        : '',
                     movement.category?.name ?? '',
                     movement.description ?? '',
                     movement.reference ?? '',
@@ -472,7 +499,9 @@ export default function Dashboard({
     );
 
     const accountSummary = useMemo<AccountMovementSummaryRow[]>(() => {
-        const accountsById = new Map(accounts.map((account) => [account.id, account]));
+        const accountsById = new Map(
+            accounts.map((account) => [account.id, account]),
+        );
         const grouped = new Map<number, AccountMovementSummaryRow>();
 
         for (const movement of filteredAccountMovements) {
@@ -490,8 +519,10 @@ export default function Dashboard({
                     account_code: movement.account.code,
                     account_name: movement.account.name,
                     current_balance: account?.current_balance ?? 0,
-                    total_inflow: movement.direction === 'inflow' ? movement.amount : 0,
-                    total_outflow: movement.direction === 'outflow' ? movement.amount : 0,
+                    total_inflow:
+                        movement.direction === 'inflow' ? movement.amount : 0,
+                    total_outflow:
+                        movement.direction === 'outflow' ? movement.amount : 0,
                     movements_count: 1,
                     first_moved_at: movement.moved_at,
                     last_moved_at: movement.moved_at,
@@ -501,7 +532,8 @@ export default function Dashboard({
             }
 
             current.movements_count += 1;
-            current.current_balance = account?.current_balance ?? current.current_balance;
+            current.current_balance =
+                account?.current_balance ?? current.current_balance;
 
             if (movement.direction === 'inflow') {
                 current.total_inflow += movement.amount;
@@ -509,17 +541,31 @@ export default function Dashboard({
                 current.total_outflow += movement.amount;
             }
 
-            if (movement.moved_at && (!current.first_moved_at || dayjs(movement.moved_at).isBefore(dayjs(current.first_moved_at)))) {
+            if (
+                movement.moved_at &&
+                (!current.first_moved_at ||
+                    dayjs(movement.moved_at).isBefore(
+                        dayjs(current.first_moved_at),
+                    ))
+            ) {
                 current.first_moved_at = movement.moved_at;
             }
 
-            if (movement.moved_at && (!current.last_moved_at || dayjs(movement.moved_at).isAfter(dayjs(current.last_moved_at)))) {
+            if (
+                movement.moved_at &&
+                (!current.last_moved_at ||
+                    dayjs(movement.moved_at).isAfter(
+                        dayjs(current.last_moved_at),
+                    ))
+            ) {
                 current.last_moved_at = movement.moved_at;
             }
         }
 
         return [...grouped.values()].sort((a, b) => {
-            const movementDelta = Math.max(b.total_inflow, b.total_outflow) - Math.max(a.total_inflow, a.total_outflow);
+            const movementDelta =
+                Math.max(b.total_inflow, b.total_outflow) -
+                Math.max(a.total_inflow, a.total_outflow);
 
             if (movementDelta !== 0) {
                 return movementDelta;
@@ -556,21 +602,31 @@ export default function Dashboard({
             current.quantity += movement.quantity;
         }
 
-        return [...aggregateByProduct.values()].sort((a, b) => {
-            if (b.quantity !== a.quantity) {
-                return b.quantity - a.quantity;
-            }
+        return (
+            [...aggregateByProduct.values()].sort((a, b) => {
+                if (b.quantity !== a.quantity) {
+                    return b.quantity - a.quantity;
+                }
 
-            return a.name.localeCompare(b.name);
-        })[0] ?? null;
+                return a.name.localeCompare(b.name);
+            })[0] ?? null
+        );
     }, [stockMovements]);
 
     const selectedConsumptionHistory = useMemo(
         () =>
             selectedConsumptionProduct
                 ? stockMovements
-                    .filter((movement) => movement.product_id === selectedConsumptionProduct.product_id)
-                    .sort((a, b) => dayjs(b.moved_at).valueOf() - dayjs(a.moved_at).valueOf())
+                      .filter(
+                          (movement) =>
+                              movement.product_id ===
+                              selectedConsumptionProduct.product_id,
+                      )
+                      .sort(
+                          (a, b) =>
+                              dayjs(b.moved_at).valueOf() -
+                              dayjs(a.moved_at).valueOf(),
+                      )
                 : [],
         [selectedConsumptionProduct, stockMovements],
     );
@@ -579,8 +635,16 @@ export default function Dashboard({
         () =>
             selectedAccountSummary
                 ? accountMovements
-                    .filter((movement) => movement.account_id === selectedAccountSummary.account_id)
-                    .sort((a, b) => dayjs(b.moved_at).valueOf() - dayjs(a.moved_at).valueOf())
+                      .filter(
+                          (movement) =>
+                              movement.account_id ===
+                              selectedAccountSummary.account_id,
+                      )
+                      .sort(
+                          (a, b) =>
+                              dayjs(b.moved_at).valueOf() -
+                              dayjs(a.moved_at).valueOf(),
+                      )
                 : [],
         [accountMovements, selectedAccountSummary],
     );
@@ -617,10 +681,14 @@ export default function Dashboard({
             sorter: (a, b) => a.product_name.localeCompare(b.product_name),
             render: (_value, record) => (
                 <div>
-                    <p className="font-semibold text-slate-900">{record.product_name}</p>
+                    <p className="font-semibold text-slate-900">
+                        {record.product_name}
+                    </p>
                     <p className="text-slate-500">
                         {sourceLabel(record.source)}
-                        {record.invoice_reference ? ` • ${record.invoice_reference}` : ''}
+                        {record.invoice_reference
+                            ? ` • ${record.invoice_reference}`
+                            : ''}
                     </p>
                 </div>
             ),
@@ -631,7 +699,13 @@ export default function Dashboard({
             dataIndex: 'product_type',
             key: 'product_type',
             render: (_value, record) => (
-                <Tag color={record.product_type === 'non_stockable' ? 'magenta' : 'cyan'}>
+                <Tag
+                    color={
+                        record.product_type === 'non_stockable'
+                            ? 'magenta'
+                            : 'cyan'
+                    }
+                >
                     {typeLabel(record.product_type)}
                 </Tag>
             ),
@@ -647,7 +721,11 @@ export default function Dashboard({
             dataIndex: 'category',
             key: 'category',
             render: (_value, record) =>
-                record.category ? <Tag color="cyan">{record.category.name}</Tag> : '--',
+                record.category ? (
+                    <Tag color="cyan">{record.category.name}</Tag>
+                ) : (
+                    '--'
+                ),
             filterDropdown: ({
                 selectedKeys,
                 setSelectedKeys,
@@ -659,7 +737,9 @@ export default function Dashboard({
                         value={String(selectedKeys[0] ?? '') || undefined}
                         placeholder="Filtrar categoria"
                         className="w-full"
-                        onChange={(value: string | undefined) => setSelectedKeys(value ? [value] : [])}
+                        onChange={(value: string | undefined) =>
+                            setSelectedKeys(value ? [value] : [])
+                        }
                         options={categories.map((category) => ({
                             value: String(category.id),
                             label: category.name,
@@ -667,7 +747,11 @@ export default function Dashboard({
                         allowClear
                     />
                     <Space className="mt-3">
-                        <Button type="primary" size="small" onClick={() => confirm()}>
+                        <Button
+                            type="primary"
+                            size="small"
+                            onClick={() => confirm()}
+                        >
                             Aplicar
                         </Button>
                         <Button
@@ -690,7 +774,9 @@ export default function Dashboard({
             dataIndex: 'account',
             key: 'account',
             render: (_value, record) =>
-                record.account ? `${record.account.code} - ${record.account.name}` : '--',
+                record.account
+                    ? `${record.account.code} - ${record.account.name}`
+                    : '--',
             filterDropdown: ({
                 selectedKeys,
                 setSelectedKeys,
@@ -702,7 +788,9 @@ export default function Dashboard({
                         value={String(selectedKeys[0] ?? '') || undefined}
                         placeholder="Filtrar cartão/conta"
                         className="w-full"
-                        onChange={(value: string | undefined) => setSelectedKeys(value ? [value] : [])}
+                        onChange={(value: string | undefined) =>
+                            setSelectedKeys(value ? [value] : [])
+                        }
                         options={accounts.map((account) => ({
                             value: String(account.id),
                             label: `${account.code} - ${account.name}`,
@@ -710,7 +798,11 @@ export default function Dashboard({
                         allowClear
                     />
                     <Space className="mt-3">
-                        <Button type="primary" size="small" onClick={() => confirm()}>
+                        <Button
+                            type="primary"
+                            size="small"
+                            onClick={() => confirm()}
+                        >
                             Aplicar
                         </Button>
                         <Button
@@ -734,7 +826,8 @@ export default function Dashboard({
             key: 'quantity',
             align: 'right',
             sorter: (a, b) => a.quantity - b.quantity,
-            render: (_value, record) => `${formatQuantity(record.quantity)} ${record.unit}`,
+            render: (_value, record) =>
+                `${formatQuantity(record.quantity)} ${record.unit}`,
             ...getTextFilter('quantity', 'Filtrar por quantidade'),
         },
         {
@@ -744,7 +837,13 @@ export default function Dashboard({
             align: 'right',
             sorter: (a, b) => a.total_amount - b.total_amount,
             render: (_value, record) => (
-                <span className={record.total_amount < 0 ? 'font-semibold text-[#be3d2a]' : 'font-semibold text-slate-900'}>
+                <span
+                    className={
+                        record.total_amount < 0
+                            ? 'font-semibold text-[#be3d2a]'
+                            : 'font-semibold text-slate-900'
+                    }
+                >
                     {formatCurrency(record.total_amount)}
                 </span>
             ),
@@ -768,7 +867,9 @@ export default function Dashboard({
             sorter: (a, b) => a.product_name.localeCompare(b.product_name),
             render: (_value, record) => (
                 <div>
-                    <p className="font-semibold text-slate-900">{record.product_name}</p>
+                    <p className="font-semibold text-slate-900">
+                        {record.product_name}
+                    </p>
                     <p className="text-slate-500">
                         {record.brand || 'Sem marca'}
                         {record.sku ? ` • ${record.sku}` : ''}
@@ -781,7 +882,11 @@ export default function Dashboard({
             dataIndex: 'category',
             key: 'category',
             render: (_value, record) =>
-                record.category ? <Tag color="cyan">{record.category.name}</Tag> : '--',
+                record.category ? (
+                    <Tag color="cyan">{record.category.name}</Tag>
+                ) : (
+                    '--'
+                ),
         },
         {
             title: 'Saída no período',
@@ -789,7 +894,8 @@ export default function Dashboard({
             key: 'total_output',
             align: 'right',
             sorter: (a, b) => a.total_output - b.total_output,
-            render: (_value, record) => `${formatQuantity(record.total_output)} ${record.unit}`,
+            render: (_value, record) =>
+                `${formatQuantity(record.total_output)} ${record.unit}`,
         },
         {
             title: 'Movimentações',
@@ -802,7 +908,9 @@ export default function Dashboard({
             title: 'Última saída',
             dataIndex: 'last_output_at',
             key: 'last_output_at',
-            sorter: (a, b) => dayjs(a.last_output_at).valueOf() - dayjs(b.last_output_at).valueOf(),
+            sorter: (a, b) =>
+                dayjs(a.last_output_at).valueOf() -
+                dayjs(b.last_output_at).valueOf(),
             render: (value) => formatDate(value),
         },
         {
@@ -810,7 +918,8 @@ export default function Dashboard({
             dataIndex: 'current_stock',
             key: 'current_stock',
             align: 'right',
-            render: (_value, record) => `${formatQuantity(record.current_stock)} ${record.unit}`,
+            render: (_value, record) =>
+                `${formatQuantity(record.current_stock)} ${record.unit}`,
         },
     ];
 
@@ -825,7 +934,9 @@ export default function Dashboard({
                     <p className="font-semibold text-slate-900">
                         {record.account_code} - {record.account_name}
                     </p>
-                    <p className="text-slate-500">{record.movements_count} movimentações no período</p>
+                    <p className="text-slate-500">
+                        {record.movements_count} movimentações no período
+                    </p>
                 </div>
             ),
         },
@@ -835,7 +946,11 @@ export default function Dashboard({
             key: 'total_inflow',
             align: 'right',
             sorter: (a, b) => a.total_inflow - b.total_inflow,
-            render: (value) => <span className="font-semibold text-[#1e7a8a]">{formatCurrency(value)}</span>,
+            render: (value) => (
+                <span className="font-semibold text-[#1e7a8a]">
+                    {formatCurrency(value)}
+                </span>
+            ),
         },
         {
             title: 'Saídas',
@@ -843,7 +958,11 @@ export default function Dashboard({
             key: 'total_outflow',
             align: 'right',
             sorter: (a, b) => a.total_outflow - b.total_outflow,
-            render: (value) => <span className="font-semibold text-[#be3d2a]">{formatCurrency(value)}</span>,
+            render: (value) => (
+                <span className="font-semibold text-[#be3d2a]">
+                    {formatCurrency(value)}
+                </span>
+            ),
         },
         {
             title: 'Saldo atual',
@@ -851,13 +970,19 @@ export default function Dashboard({
             key: 'current_balance',
             align: 'right',
             sorter: (a, b) => a.current_balance - b.current_balance,
-            render: (value) => <span className="font-semibold text-slate-900">{formatCurrency(value)}</span>,
+            render: (value) => (
+                <span className="font-semibold text-slate-900">
+                    {formatCurrency(value)}
+                </span>
+            ),
         },
         {
             title: 'Última movimentação',
             dataIndex: 'last_moved_at',
             key: 'last_moved_at',
-            sorter: (a, b) => dayjs(a.last_moved_at).valueOf() - dayjs(b.last_moved_at).valueOf(),
+            sorter: (a, b) =>
+                dayjs(a.last_moved_at).valueOf() -
+                dayjs(b.last_moved_at).valueOf(),
             render: (value) => formatDate(value),
         },
     ];
@@ -872,30 +997,35 @@ export default function Dashboard({
             header={
                 <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
                     <div>
-                        <p className="text-sm uppercase tracking-[0.28em] text-slate-400">Painel</p>
-                        <h1 className="mt-2 text-4xl font-semibold text-slate-900">Visão geral da casa.</h1>
+                        <p className="text-sm uppercase tracking-[0.28em] text-slate-400">
+                            Painel
+                        </p>
+                        <h1 className="mt-2 text-[1.75rem] font-semibold leading-tight text-slate-900 sm:text-4xl">
+                            Visão geral da casa.
+                        </h1>
                         <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-                            Monitore gastos e consumos da casa por período, categoria, cartão/conta e produto ou serviço.
+                            Monitore gastos e consumos da casa por período,
+                            categoria, cartão/conta e produto ou serviço.
                         </p>
                     </div>
 
-                    <div className="grid gap-3 sm:flex sm:flex-wrap">
+                    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
                         <button
                             type="button"
                             onClick={() => setIsFilterModalOpen(true)}
-                            className="inline-flex w-full items-center justify-center rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 sm:w-auto"
+                            className="inline-flex w-full items-center justify-center rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 sm:w-auto sm:px-5 sm:py-3"
                         >
                             Filtros
                         </button>
                         <Link
                             href={route('products.index')}
-                            className="inline-flex w-full items-center justify-center rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 sm:w-auto"
+                            className="inline-flex w-full items-center justify-center rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:-translate-y-0.5 sm:w-auto sm:px-5 sm:py-3"
                         >
-                            Novo item
+                            Novo produto
                         </Link>
                         <Link
                             href={route('purchases.index')}
-                            className="inline-flex w-full items-center justify-center rounded-full bg-[#0f172a] px-5 py-3 text-sm font-semibold text-white shadow-[0_16px_30px_-18px_rgba(15,23,42,0.8)] transition hover:-translate-y-0.5 sm:w-auto"
+                            className="col-span-2 row-start-1 inline-flex w-full items-center justify-center rounded-full bg-[#0f172a] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_16px_30px_-18px_rgba(15,23,42,0.8)] transition hover:-translate-y-0.5 sm:w-auto sm:px-5 sm:py-3"
                         >
                             Registrar compra
                         </Link>
@@ -906,7 +1036,7 @@ export default function Dashboard({
             <Head title="Painel" />
 
             <div className="space-y-6">
-                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3 2xl:grid-cols-6">
                     <StatCard
                         label="Gasto no período"
                         value={formatCurrency(stats.period_spent)}
@@ -927,7 +1057,11 @@ export default function Dashboard({
                     />
                     <StatCard
                         label="Categoria com maior gasto"
-                        value={topCategory ? formatCurrency(topCategory.spent) : '--'}
+                        value={
+                            topCategory
+                                ? formatCurrency(topCategory.spent)
+                                : '--'
+                        }
                         hint={
                             topCategory
                                 ? `${topCategory.name} • ${topCategory.entries_count} lançamentos`
@@ -984,7 +1118,9 @@ export default function Dashboard({
                     }
                 >
                     <div className="mb-4 flex flex-wrap items-center gap-2">
-                        <Tag color="geekblue">Período: {filters.range_label}</Tag>
+                        <Tag color="geekblue">
+                            Período: {filters.range_label}
+                        </Tag>
                         {hasAdvancedFilters ? (
                             activeFilters.map((label) => (
                                 <Tag key={label} color="cyan">
@@ -998,7 +1134,11 @@ export default function Dashboard({
 
                     <Tabs
                         activeKey={activeTab}
-                        onChange={(key) => setActiveTab(key as 'expenses' | 'consumption' | 'accounts')}
+                        onChange={(key) =>
+                            setActiveTab(
+                                key as 'expenses' | 'consumption' | 'accounts',
+                            )
+                        }
                         items={[
                             {
                                 key: 'expenses',
@@ -1008,7 +1148,10 @@ export default function Dashboard({
                                         rowKey="key"
                                         columns={columns}
                                         dataSource={dataSource}
-                                        pagination={{ pageSize: 12, showSizeChanger: true }}
+                                        pagination={{
+                                            pageSize: 12,
+                                            showSizeChanger: true,
+                                        }}
                                         size="middle"
                                         scroll={{ x: 1200 }}
                                         mobileRenderCard={(record) => (
@@ -1018,21 +1161,29 @@ export default function Dashboard({
                                                     subtitle={`${sourceLabel(record.source)}${record.invoice_reference ? ` • ${record.invoice_reference}` : ''}`}
                                                     trailing={
                                                         <span className="rounded-full bg-slate-900 px-3 py-1 text-sm font-semibold text-white">
-                                                            {formatCurrency(record.total_amount)}
+                                                            {formatCurrency(
+                                                                record.total_amount,
+                                                            )}
                                                         </span>
                                                     }
                                                 />
 
                                                 <ResponsiveCardPills>
                                                     <ResponsiveCardPill tone="warm">
-                                                        {typeLabel(record.product_type)}
+                                                        {typeLabel(
+                                                            record.product_type,
+                                                        )}
                                                     </ResponsiveCardPill>
                                                     <ResponsiveCardPill>
-                                                        {record.category?.name ?? 'Sem categoria'}
+                                                        {record.category
+                                                            ?.name ??
+                                                            'Sem categoria'}
                                                     </ResponsiveCardPill>
                                                 </ResponsiveCardPills>
 
-                                                <ResponsiveCardFields columns={2}>
+                                                <ResponsiveCardFields
+                                                    columns={2}
+                                                >
                                                     <ResponsiveCardField
                                                         label="Conta:"
                                                         value={
@@ -1048,7 +1199,9 @@ export default function Dashboard({
                                                     />
                                                     <ResponsiveCardField
                                                         label="Data:"
-                                                        value={formatDate(record.purchased_at)}
+                                                        value={formatDate(
+                                                            record.purchased_at,
+                                                        )}
                                                     />
                                                 </ResponsiveCardFields>
                                             </ResponsiveCard>
@@ -1064,49 +1217,75 @@ export default function Dashboard({
                                         rowKey="key"
                                         columns={consumptionColumns}
                                         dataSource={consumptionSummary}
-                                        pagination={{ pageSize: 12, showSizeChanger: true }}
+                                        pagination={{
+                                            pageSize: 12,
+                                            showSizeChanger: true,
+                                        }}
                                         size="middle"
                                         scroll={{ x: 1100 }}
                                         rowClassName={() => 'cursor-pointer'}
                                         onRow={(record) => ({
                                             onClick: (event) => {
-                                                const target = event.target as HTMLElement;
+                                                const target =
+                                                    event.target as HTMLElement;
 
-                                                if (target.closest('button, a, input, label, textarea, .ant-input, .ant-select')) {
+                                                if (
+                                                    target.closest(
+                                                        'button, a, input, label, textarea, .ant-input, .ant-select',
+                                                    )
+                                                ) {
                                                     return;
                                                 }
 
-                                                setSelectedConsumptionProduct(record);
+                                                setSelectedConsumptionProduct(
+                                                    record,
+                                                );
                                             },
                                         })}
                                         mobileRenderCard={(record) => (
                                             <button
                                                 key={record.key}
                                                 type="button"
-                                                onClick={() => setSelectedConsumptionProduct(record)}
+                                                onClick={() =>
+                                                    setSelectedConsumptionProduct(
+                                                        record,
+                                                    )
+                                                }
                                                 className="block w-full text-left"
                                             >
                                                 <ResponsiveCard tone="warm">
                                                     <ResponsiveCardHeader
-                                                        title={record.product_name}
+                                                        title={
+                                                            record.product_name
+                                                        }
                                                         subtitle={`${record.brand || 'Sem marca'}${record.sku ? ` • ${record.sku}` : ''}`}
                                                         trailing={
                                                             <span className="rounded-full bg-[#fff1ec] px-3 py-1 text-sm font-semibold text-[#be3d2a]">
-                                                                {formatQuantity(record.total_output)} {record.unit}
+                                                                {formatQuantity(
+                                                                    record.total_output,
+                                                                )}{' '}
+                                                                {record.unit}
                                                             </span>
                                                         }
                                                     />
 
                                                     <ResponsiveCardPills>
                                                         <ResponsiveCardPill tone="warm">
-                                                            {record.category?.name ?? 'Sem categoria'}
+                                                            {record.category
+                                                                ?.name ??
+                                                                'Sem categoria'}
                                                         </ResponsiveCardPill>
                                                         <ResponsiveCardPill>
-                                                            {record.withdrawals_count} saidas
+                                                            {
+                                                                record.withdrawals_count
+                                                            }{' '}
+                                                            saidas
                                                         </ResponsiveCardPill>
                                                     </ResponsiveCardPills>
 
-                                                    <ResponsiveCardFields columns={2}>
+                                                    <ResponsiveCardFields
+                                                        columns={2}
+                                                    >
                                                         <ResponsiveCardField
                                                             label="Consumo no período:"
                                                             value={`${formatQuantity(record.total_output)} ${record.unit}`}
@@ -1117,11 +1296,15 @@ export default function Dashboard({
                                                         />
                                                         <ResponsiveCardField
                                                             label="Primeira saída:"
-                                                            value={formatDate(record.first_output_at)}
+                                                            value={formatDate(
+                                                                record.first_output_at,
+                                                            )}
                                                         />
                                                         <ResponsiveCardField
                                                             label="Última saída:"
-                                                            value={formatDate(record.last_output_at)}
+                                                            value={formatDate(
+                                                                record.last_output_at,
+                                                            )}
                                                         />
                                                     </ResponsiveCardFields>
                                                 </ResponsiveCard>
@@ -1132,32 +1315,46 @@ export default function Dashboard({
                             },
                             {
                                 key: 'accounts',
-                                label: 'Movimentações de conta',
+                                label: 'Contas',
                                 children: (
                                     <ResponsiveDataTable<AccountMovementSummaryRow>
                                         rowKey="key"
                                         columns={accountMovementColumns}
                                         dataSource={accountSummary}
-                                        pagination={{ pageSize: 12, showSizeChanger: true }}
+                                        pagination={{
+                                            pageSize: 12,
+                                            showSizeChanger: true,
+                                        }}
                                         size="middle"
                                         scroll={{ x: 1050 }}
                                         rowClassName={() => 'cursor-pointer'}
                                         onRow={(record) => ({
                                             onClick: (event) => {
-                                                const target = event.target as HTMLElement;
+                                                const target =
+                                                    event.target as HTMLElement;
 
-                                                if (target.closest('button, a, input, label, textarea, .ant-input, .ant-select')) {
+                                                if (
+                                                    target.closest(
+                                                        'button, a, input, label, textarea, .ant-input, .ant-select',
+                                                    )
+                                                ) {
                                                     return;
                                                 }
 
-                                                setSelectedAccountSummary(record);
+                                                setSelectedAccountSummary(
+                                                    record,
+                                                );
                                             },
                                         })}
                                         mobileRenderCard={(record) => (
                                             <button
                                                 key={record.key}
                                                 type="button"
-                                                onClick={() => setSelectedAccountSummary(record)}
+                                                onClick={() =>
+                                                    setSelectedAccountSummary(
+                                                        record,
+                                                    )
+                                                }
                                                 className="block w-full text-left"
                                             >
                                                 <ResponsiveCard>
@@ -1166,24 +1363,42 @@ export default function Dashboard({
                                                         subtitle={`${record.movements_count} movimentações no período`}
                                                         trailing={
                                                             <span className="rounded-full bg-slate-900 px-3 py-1 text-sm font-semibold text-white">
-                                                                {formatCurrency(record.current_balance)}
+                                                                {formatCurrency(
+                                                                    record.current_balance,
+                                                                )}
                                                             </span>
                                                         }
                                                     />
 
                                                     <ResponsiveCardPills>
-                                                        <ResponsiveCardPill>Entradas {formatCurrency(record.total_inflow)}</ResponsiveCardPill>
-                                                        <ResponsiveCardPill tone="warm">Saídas {formatCurrency(record.total_outflow)}</ResponsiveCardPill>
+                                                        <ResponsiveCardPill>
+                                                            Entradas{' '}
+                                                            {formatCurrency(
+                                                                record.total_inflow,
+                                                            )}
+                                                        </ResponsiveCardPill>
+                                                        <ResponsiveCardPill tone="warm">
+                                                            Saídas{' '}
+                                                            {formatCurrency(
+                                                                record.total_outflow,
+                                                            )}
+                                                        </ResponsiveCardPill>
                                                     </ResponsiveCardPills>
 
-                                                    <ResponsiveCardFields columns={2}>
+                                                    <ResponsiveCardFields
+                                                        columns={2}
+                                                    >
                                                         <ResponsiveCardField
                                                             label="Primeira movimentação:"
-                                                            value={formatDate(record.first_moved_at)}
+                                                            value={formatDate(
+                                                                record.first_moved_at,
+                                                            )}
                                                         />
                                                         <ResponsiveCardField
                                                             label="Última movimentação:"
-                                                            value={formatDate(record.last_moved_at)}
+                                                            value={formatDate(
+                                                                record.last_moved_at,
+                                                            )}
                                                         />
                                                     </ResponsiveCardFields>
                                                 </ResponsiveCard>
@@ -1212,9 +1427,14 @@ export default function Dashboard({
                                             <div className="flex items-center gap-3">
                                                 <span
                                                     className="h-3.5 w-3.5 rounded-full"
-                                                    style={{ backgroundColor: category.color }}
+                                                    style={{
+                                                        backgroundColor:
+                                                            category.color,
+                                                    }}
                                                 />
-                                                <p className="font-semibold text-slate-900">{category.name}</p>
+                                                <p className="font-semibold text-slate-900">
+                                                    {category.name}
+                                                </p>
                                             </div>
                                             <p className="font-semibold text-slate-900">
                                                 {formatCurrency(category.spent)}
@@ -1225,12 +1445,16 @@ export default function Dashboard({
                                                 className="h-full rounded-full"
                                                 style={{
                                                     width: `${Math.max((category.spent / maxCategorySpent) * 100, 4)}%`,
-                                                    backgroundColor: category.color,
+                                                    backgroundColor:
+                                                        category.color,
                                                 }}
                                             />
                                         </div>
                                         <p className="mt-2 text-sm text-slate-500">
-                                            {category.entries_count} lançamentos • {formatQuantity(category.quantity)} itens
+                                            {category.entries_count} lançamentos
+                                            •{' '}
+                                            {formatQuantity(category.quantity)}{' '}
+                                            itens
                                         </p>
                                     </div>
                                 ))
@@ -1254,17 +1478,24 @@ export default function Dashboard({
                                         className="flex flex-wrap items-center justify-between gap-4 rounded-[24px] bg-[#f8f4ec] px-4 py-4"
                                     >
                                         <div>
-                                            <p className="font-semibold text-slate-900">{entry.product_name}</p>
+                                            <p className="font-semibold text-slate-900">
+                                                {entry.product_name}
+                                            </p>
                                             <p className="text-sm text-slate-500">
-                                                {formatQuantity(entry.quantity)} {entry.unit} • {formatDate(entry.purchased_at)}
+                                                {formatQuantity(entry.quantity)}{' '}
+                                                {entry.unit} •{' '}
+                                                {formatDate(entry.purchased_at)}
                                             </p>
                                         </div>
                                         <div className="text-right">
                                             <p className="font-semibold text-slate-900">
-                                                {formatCurrency(entry.total_amount)}
+                                                {formatCurrency(
+                                                    entry.total_amount,
+                                                )}
                                             </p>
                                             <p className="text-sm text-slate-500">
-                                                {typeLabel(entry.product_type)} • {sourceLabel(entry.source)}
+                                                {typeLabel(entry.product_type)}{' '}
+                                                • {sourceLabel(entry.source)}
                                             </p>
                                         </div>
                                     </div>
@@ -1287,12 +1518,16 @@ export default function Dashboard({
                 <div className="p-5 sm:p-6">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                         <div>
-                            <p className="text-sm uppercase tracking-[0.25em] text-slate-400">Histórico de consumo</p>
+                            <p className="text-sm uppercase tracking-[0.25em] text-slate-400">
+                                Histórico de consumo
+                            </p>
                             <h2 className="mt-2 text-3xl font-semibold text-slate-900">
-                                {selectedConsumptionProduct?.product_name ?? '--'}
+                                {selectedConsumptionProduct?.product_name ??
+                                    '--'}
                             </h2>
                             <p className="mt-2 text-sm leading-6 text-slate-500">
-                                Entradas e saídas do produto dentro do período filtrado da dashboard.
+                                Entradas e saídas do produto dentro do período
+                                filtrado da dashboard.
                             </p>
                         </div>
 
@@ -1308,42 +1543,76 @@ export default function Dashboard({
                     <div className="mt-6 space-y-3">
                         {selectedConsumptionHistory.length > 0 ? (
                             selectedConsumptionHistory.map((movement) => (
-                                <ResponsiveCard key={movement.id} tone={movement.direction === 'inflow' ? 'default' : 'warm'}>
+                                <ResponsiveCard
+                                    key={movement.id}
+                                    tone={
+                                        movement.direction === 'inflow'
+                                            ? 'default'
+                                            : 'warm'
+                                    }
+                                >
                                     <ResponsiveCardHeader
-                                        eyebrow={formatMovementMoment(movement.moved_at)}
-                                        title={movement.product_name ?? 'Produto removido'}
+                                        eyebrow={formatMovementMoment(
+                                            movement.moved_at,
+                                        )}
+                                        title={
+                                            movement.product_name ??
+                                            'Produto removido'
+                                        }
                                         subtitle={`${stockMovementOriginLabel(movement.origin)}${movement.reference ? ` • ${movement.reference}` : ''}`}
                                         trailing={
                                             <span
                                                 className={`rounded-full px-3 py-1 text-sm font-semibold ${
-                                                    movement.direction === 'inflow'
+                                                    movement.direction ===
+                                                    'inflow'
                                                         ? 'bg-green-100 text-green-700'
                                                         : 'bg-[#fff1ec] text-[#be3d2a]'
                                                 }`}
                                             >
-                                                {movement.direction === 'inflow' ? '+' : '-'} {formatQuantity(movement.quantity)} {movement.unit}
+                                                {movement.direction === 'inflow'
+                                                    ? '+'
+                                                    : '-'}{' '}
+                                                {formatQuantity(
+                                                    movement.quantity,
+                                                )}{' '}
+                                                {movement.unit}
                                             </span>
                                         }
                                     />
 
                                     <ResponsiveCardPills>
-                                        <ResponsiveCardPill tone={movement.direction === 'inflow' ? 'default' : 'warm'}>
-                                            {stockMovementDirectionLabel(movement.direction)}
+                                        <ResponsiveCardPill
+                                            tone={
+                                                movement.direction === 'inflow'
+                                                    ? 'default'
+                                                    : 'warm'
+                                            }
+                                        >
+                                            {stockMovementDirectionLabel(
+                                                movement.direction,
+                                            )}
                                         </ResponsiveCardPill>
-                                        <ResponsiveCardPill>{stockMovementOriginLabel(movement.origin)}</ResponsiveCardPill>
+                                        <ResponsiveCardPill>
+                                            {stockMovementOriginLabel(
+                                                movement.origin,
+                                            )}
+                                        </ResponsiveCardPill>
                                     </ResponsiveCardPills>
 
-                                    <ResponsiveCardFields>
-                                        <ResponsiveCardField
-                                            label="Observações:"
-                                            value={movement.notes || 'Sem observações.'}
-                                        />
-                                    </ResponsiveCardFields>
+                                    {movement.notes ? (
+                                        <ResponsiveCardFields>
+                                            <ResponsiveCardField
+                                                label="Observações:"
+                                                value={movement.notes}
+                                            />
+                                        </ResponsiveCardFields>
+                                    ) : null}
                                 </ResponsiveCard>
                             ))
                         ) : (
                             <div className="rounded-[24px] bg-[#f8f4ec] p-5 text-sm text-slate-600">
-                                Nenhuma movimentação encontrada para este produto no período filtrado.
+                                Nenhuma movimentação encontrada para este
+                                produto no período filtrado.
                             </div>
                         )}
                     </div>
@@ -1358,14 +1627,17 @@ export default function Dashboard({
                 <div className="p-5 sm:p-6">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                         <div>
-                            <p className="text-sm uppercase tracking-[0.25em] text-slate-400">Histórico da conta</p>
+                            <p className="text-sm uppercase tracking-[0.25em] text-slate-400">
+                                Histórico da conta
+                            </p>
                             <h2 className="mt-2 text-3xl font-semibold text-slate-900">
                                 {selectedAccountSummary
                                     ? `${selectedAccountSummary.account_code} - ${selectedAccountSummary.account_name}`
                                     : '--'}
                             </h2>
                             <p className="mt-2 text-sm leading-6 text-slate-500">
-                                Entradas e saídas de saldo registradas no período filtrado.
+                                Entradas e saídas de saldo registradas no
+                                período filtrado.
                             </p>
                         </div>
 
@@ -1381,9 +1653,18 @@ export default function Dashboard({
                     <div className="mt-6 space-y-3">
                         {selectedAccountHistory.length > 0 ? (
                             selectedAccountHistory.map((movement) => (
-                                <ResponsiveCard key={movement.id} tone={movement.direction === 'inflow' ? 'default' : 'warm'}>
+                                <ResponsiveCard
+                                    key={movement.id}
+                                    tone={
+                                        movement.direction === 'inflow'
+                                            ? 'default'
+                                            : 'warm'
+                                    }
+                                >
                                     <ResponsiveCardHeader
-                                        eyebrow={formatMovementMoment(movement.moved_at)}
+                                        eyebrow={formatMovementMoment(
+                                            movement.moved_at,
+                                        )}
                                         title={
                                             movement.description ||
                                             movement.related_items[0] ||
@@ -1393,37 +1674,62 @@ export default function Dashboard({
                                         trailing={
                                             <span
                                                 className={`rounded-full px-3 py-1 text-sm font-semibold ${
-                                                    movement.direction === 'inflow'
+                                                    movement.direction ===
+                                                    'inflow'
                                                         ? 'bg-green-100 text-green-700'
                                                         : 'bg-[#fff1ec] text-[#be3d2a]'
                                                 }`}
                                             >
-                                                {movement.direction === 'inflow' ? '+' : '-'} {formatCurrency(movement.amount)}
+                                                {movement.direction === 'inflow'
+                                                    ? '+'
+                                                    : '-'}{' '}
+                                                {formatCurrency(
+                                                    movement.amount,
+                                                )}
                                             </span>
                                         }
                                     />
 
                                     <ResponsiveCardPills>
-                                        <ResponsiveCardPill tone={movement.direction === 'inflow' ? 'default' : 'warm'}>
-                                            {accountMovementDirectionLabel(movement.direction)}
+                                        <ResponsiveCardPill
+                                            tone={
+                                                movement.direction === 'inflow'
+                                                    ? 'default'
+                                                    : 'warm'
+                                            }
+                                        >
+                                            {accountMovementDirectionLabel(
+                                                movement.direction,
+                                            )}
                                         </ResponsiveCardPill>
-                                        <ResponsiveCardPill>{movement.category?.name ?? 'Sem categoria'}</ResponsiveCardPill>
+                                        <ResponsiveCardPill>
+                                            {movement.category?.name ??
+                                                'Sem categoria'}
+                                        </ResponsiveCardPill>
                                     </ResponsiveCardPills>
 
                                     <ResponsiveCardFields columns={2}>
                                         <ResponsiveCardField
                                             label="Origem:"
-                                            value={accountMovementOriginLabel(movement.origin)}
+                                            value={accountMovementOriginLabel(
+                                                movement.origin,
+                                            )}
                                         />
                                         <ResponsiveCardField
                                             label="Referência:"
-                                            value={movement.reference || 'Sem referência'}
+                                            value={
+                                                movement.reference ||
+                                                'Sem referência'
+                                            }
                                         />
                                         <ResponsiveCardField
                                             label="Itens relacionados:"
                                             value={
-                                                movement.related_items.length > 0
-                                                    ? movement.related_items.join(', ')
+                                                movement.related_items.length >
+                                                0
+                                                    ? movement.related_items.join(
+                                                          ', ',
+                                                      )
                                                     : 'Sem item relacionado'
                                             }
                                             colSpan={2}
@@ -1433,7 +1739,8 @@ export default function Dashboard({
                             ))
                         ) : (
                             <div className="rounded-[24px] bg-[#f8f4ec] p-5 text-sm text-slate-600">
-                                Nenhuma movimentação encontrada para esta conta no período filtrado.
+                                Nenhuma movimentação encontrada para esta conta
+                                no período filtrado.
                             </div>
                         )}
                     </div>
@@ -1491,7 +1798,9 @@ export default function Dashboard({
                             onChange={(date) =>
                                 setDraftFilters((previous) => ({
                                     ...previous,
-                                    start_date: date ? date.format('YYYY-MM-DD') : '',
+                                    start_date: date
+                                        ? date.format('YYYY-MM-DD')
+                                        : '',
                                 }))
                             }
                             className="mt-2 w-full"
@@ -1502,14 +1811,18 @@ export default function Dashboard({
                         Fim
                         <DatePicker
                             value={
-                                draftFilters.end_date ? dayjs(draftFilters.end_date) : null
+                                draftFilters.end_date
+                                    ? dayjs(draftFilters.end_date)
+                                    : null
                             }
                             format="DD/MM/YYYY"
                             size="large"
                             onChange={(date) =>
                                 setDraftFilters((previous) => ({
                                     ...previous,
-                                    end_date: date ? date.format('YYYY-MM-DD') : '',
+                                    end_date: date
+                                        ? date.format('YYYY-MM-DD')
+                                        : '',
                                 }))
                             }
                             className="mt-2 w-full"
@@ -1518,7 +1831,10 @@ export default function Dashboard({
                 </div>
 
                 <div>
-                    <InputLabel htmlFor="filter-categories" value="Categorias" />
+                    <InputLabel
+                        htmlFor="filter-categories"
+                        value="Categorias"
+                    />
                     <Select
                         id="filter-categories"
                         mode="multiple"
@@ -1541,7 +1857,10 @@ export default function Dashboard({
                 </div>
 
                 <div>
-                    <InputLabel htmlFor="filter-accounts" value="Cartões / Contas" />
+                    <InputLabel
+                        htmlFor="filter-accounts"
+                        value="Cartões / Contas"
+                    />
                     <Select
                         id="filter-accounts"
                         mode="multiple"
@@ -1564,7 +1883,10 @@ export default function Dashboard({
                 </div>
 
                 <div>
-                    <InputLabel htmlFor="filter-products" value="Produtos e serviços" />
+                    <InputLabel
+                        htmlFor="filter-products"
+                        value="Produtos e serviços"
+                    />
                     <Select
                         id="filter-products"
                         mode="multiple"

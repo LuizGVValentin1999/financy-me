@@ -53,7 +53,7 @@ class HouseController extends Controller
             throw $e;
         }
 
-        return redirect(route('dashboard', absolute: false))
+        return redirect(route('month', absolute: false))
             ->with('success', 'Casa criada com sucesso!');
     }
 
@@ -78,7 +78,7 @@ class HouseController extends Controller
 
         // Check if user is already a member
         if ($request->user()->houses()->where('house_id', $house->id)->exists()) {
-            return redirect(route('dashboard', absolute: false))
+            return redirect(route('month', absolute: false))
                 ->with('info', 'Você já está um membro desta casa.');
         }
 
@@ -99,7 +99,7 @@ class HouseController extends Controller
             throw $e;
         }
 
-        return redirect(route('dashboard', absolute: false))
+        return redirect(route('month', absolute: false))
             ->with('success', 'Você entrou na casa com sucesso!');
     }
 

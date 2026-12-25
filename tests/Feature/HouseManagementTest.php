@@ -32,7 +32,7 @@ test('user can create a house and become admin with active house updated', funct
             'house_password' => 'segredo123',
             'house_password_confirmation' => 'segredo123',
         ])
-        ->assertRedirect(route('dashboard', absolute: false));
+        ->assertRedirect(route('month', absolute: false));
 
     $createdHouse = House::query()
         ->where('code', 'casa_nova')
@@ -61,7 +61,7 @@ test('user can join existing house and active house is set when missing', functi
             'code' => 'compartilhada',
             'password' => 'senha-casa-123',
         ])
-        ->assertRedirect(route('dashboard', absolute: false));
+        ->assertRedirect(route('month', absolute: false));
 
     $user->refresh();
 

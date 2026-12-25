@@ -75,7 +75,9 @@ export default function ProductFormFields({
                         id={id('category_id')}
                         label="Categoria"
                         value={data.category_id || undefined}
-                        onChange={(value) => onFieldChange('category_id', value)}
+                        onChange={(value) =>
+                            onFieldChange('category_id', value)
+                        }
                         placeholder="Sem categoria"
                         allowClear
                         options={categories.map((category) => ({

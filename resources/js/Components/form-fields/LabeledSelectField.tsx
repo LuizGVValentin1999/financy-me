@@ -17,6 +17,7 @@ interface LabeledSelectFieldProps {
     placeholder?: string;
     allowClear?: boolean;
     disabled?: boolean;
+    showSearch?: boolean;
 }
 
 export default function LabeledSelectField({
@@ -29,6 +30,7 @@ export default function LabeledSelectField({
     placeholder,
     allowClear = false,
     disabled = false,
+    showSearch = false,
 }: LabeledSelectFieldProps) {
     return (
         <div>
@@ -36,13 +38,16 @@ export default function LabeledSelectField({
             <Select
                 id={id}
                 value={value}
-                onChange={(selectedValue) => onChange((selectedValue ?? '') as string)}
+                onChange={(selectedValue) =>
+                    onChange((selectedValue ?? '') as string)
+                }
                 className="mt-2 w-full"
                 size="large"
                 options={options}
                 placeholder={placeholder}
                 allowClear={allowClear}
                 disabled={disabled}
+                showSearch={showSearch ? { optionFilterProp: 'label' } : false}
             />
             <InputError message={error} className="mt-2" />
         </div>

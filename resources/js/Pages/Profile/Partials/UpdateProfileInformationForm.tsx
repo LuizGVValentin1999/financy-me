@@ -2,8 +2,8 @@ import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
-import { Typography } from 'antd';
 import { Link, useForm, usePage } from '@inertiajs/react';
+import { Typography } from 'antd';
 import { FormEventHandler } from 'react';
 
 export default function UpdateProfileInformation({
@@ -32,7 +32,7 @@ export default function UpdateProfileInformation({
     return (
         <section className={className}>
             <header>
-                <h2 className="text-lg font-medium text-gray-900">
+                <h2 className="text-xl font-semibold text-slate-900">
                     Dados do perfil
                 </h2>
 
@@ -84,7 +84,7 @@ export default function UpdateProfileInformation({
                                 as="button"
                                 className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                             >
-                                Clique aqui para reenviar o e-mail de verificação.
+                                Reenviar o e-mail de verificação.
                             </Link>
                         </p>
 

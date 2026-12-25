@@ -38,7 +38,7 @@ export default function CreateHouseModal({
             onSubmit={onSubmit}
             processing={isLoading}
             sectionLabel="Casas"
-            title="Criar Nova Casa"
+            title="Criar nova casa"
             description="Defina um nome, um código único e uma senha para a nova casa."
             saveLabel="Criar Casa"
             maxWidth="xl"
@@ -72,7 +72,8 @@ export default function CreateHouseModal({
                     error={errors.code}
                 />
                 <p className="mt-1 text-xs text-slate-500">
-                    Código único para entrar nesta casa. Apenas letras, números, hífen e underscore.
+                    Código único para entrar nesta casa. Apenas letras, números,
+                    hífen e underscore.
                 </p>
             </div>
 

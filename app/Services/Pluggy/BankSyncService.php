@@ -23,6 +23,7 @@ class BankSyncService
     public function __construct(
         private readonly PluggyClient $client,
         private readonly BankRuleEngine $rules,
+        private readonly InvestmentSyncService $investments,
     ) {
     }
 
@@ -51,6 +52,14 @@ class BankSyncService
             $connection->forceFill(['last_error' => $exception->getMessage()])->save();
 
             throw $exception;
+        }
+
+        // Investimentos são um extra: se o banco não compartilha ou a chamada
+        // falha, as contas e transações continuam sincronizadas.
+        try {
+            $this->investments->sync($connection);
+        } catch (Throwable $exception) {
+            report($exception);
         }
 
         // Tradução das categorias para a tela; se falhar, mostra o nome original.

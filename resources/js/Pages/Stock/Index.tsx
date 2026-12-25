@@ -1,10 +1,8 @@
-import FormEntityModal from '@/Components/FormEntityModal';
-import InputLabel from '@/Components/InputLabel';
-import ResponsiveDateRangePicker from '@/Components/ResponsiveDateRangePicker';
 import LabeledInputField from '@/Components/form-fields/LabeledInputField';
 import LabeledTextAreaField from '@/Components/form-fields/LabeledTextAreaField';
+import FormEntityModal from '@/Components/FormEntityModal';
+import InputLabel from '@/Components/InputLabel';
 import Modal from '@/Components/Modal';
-import ResponsiveDataTable from '@/Components/ResponsiveDataTable';
 import {
     ResponsiveCard,
     ResponsiveCardField,
@@ -13,6 +11,8 @@ import {
     ResponsiveCardPill,
     ResponsiveCardPills,
 } from '@/Components/responsive-table/ResponsiveCard';
+import ResponsiveDataTable from '@/Components/ResponsiveDataTable';
+import ResponsiveDateRangePicker from '@/Components/ResponsiveDateRangePicker';
 import SecondaryButton from '@/Components/SecondaryButton';
 import SectionCard from '@/Components/SectionCard';
 import TableTextFilterDropdown from '@/Components/TableTextFilterDropdown';
@@ -42,7 +42,11 @@ interface StockPageProps {
         product_name: string | null;
         unit: string | null;
         direction: 'inflow' | 'outflow';
-        origin: 'manual_purchase' | 'invoice_purchase' | 'manual_withdrawal' | string;
+        origin:
+            | 'manual_purchase'
+            | 'invoice_purchase'
+            | 'manual_withdrawal'
+            | string;
         quantity: number;
         moved_at: string | null;
         notes: string | null;
@@ -95,7 +99,11 @@ const formatMovementMoment = (value: string | null) => {
         : parsed.format('DD/MM/YYYY HH:mm');
 };
 
-const isWithinRange = (value: string | null, startDate: string, endDate: string) => {
+const isWithinRange = (
+    value: string | null,
+    startDate: string,
+    endDate: string,
+) => {
     if (!value) {
         return false;
     }
@@ -120,16 +128,24 @@ const isWithinRange = (value: string | null, startDate: string, endDate: string)
 export default function StockIndex({ products, movements }: StockPageProps) {
     const [activeTab, setActiveTab] = useState<'stock' | 'outputs'>('stock');
     const [search, setSearch] = useState('');
-    const [selectedProduct, setSelectedProduct] = useState<ProductRow | null>(null);
-    const [selectedHistoryProduct, setSelectedHistoryProduct] = useState<OutputSummaryRow | null>(null);
-    const [outputStartDate, setOutputStartDate] = useState(dayjs().startOf('month').format('YYYY-MM-DD'));
-    const [outputEndDate, setOutputEndDate] = useState(dayjs().format('YYYY-MM-DD'));
+    const [selectedProduct, setSelectedProduct] = useState<ProductRow | null>(
+        null,
+    );
+    const [selectedHistoryProduct, setSelectedHistoryProduct] =
+        useState<OutputSummaryRow | null>(null);
+    const [outputStartDate, setOutputStartDate] = useState(
+        dayjs().startOf('month').format('YYYY-MM-DD'),
+    );
+    const [outputEndDate, setOutputEndDate] = useState(
+        dayjs().format('YYYY-MM-DD'),
+    );
 
-    const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
-        product_id: '',
-        quantity: '1',
-        notes: '',
-    });
+    const { data, setData, post, processing, errors, reset, clearErrors } =
+        useForm({
+            product_id: '',
+            quantity: '1',
+            notes: '',
+        });
 
     const openWithdrawModal = (product: ProductRow) => {
         if (product.type !== 'stockable') {
@@ -198,7 +214,13 @@ export default function StockIndex({ products, movements }: StockPageProps) {
                 return false;
             }
 
-            if (!isWithinRange(movement.moved_at, outputStartDate, outputEndDate)) {
+            if (
+                !isWithinRange(
+                    movement.moved_at,
+                    outputStartDate,
+                    outputEndDate,
+                )
+            ) {
                 return false;
             }
 
@@ -219,7 +241,13 @@ export default function StockIndex({ products, movements }: StockPageProps) {
 
             return searchable.includes(normalizedSearch);
         });
-    }, [movements, normalizedSearch, outputStartDate, outputEndDate, productsById]);
+    }, [
+        movements,
+        normalizedSearch,
+        outputStartDate,
+        outputEndDate,
+        productsById,
+    ]);
 
     const outputSummary = useMemo<OutputSummaryRow[]>(() => {
         const grouped = new Map<number, OutputSummaryRow>();
@@ -236,7 +264,10 @@ export default function StockIndex({ products, movements }: StockPageProps) {
                 grouped.set(movement.product_id, {
                     key: String(movement.product_id),
                     product_id: movement.product_id,
-                    product_name: movement.product_name ?? product?.name ?? 'Produto removido',
+                    product_name:
+                        movement.product_name ??
+                        product?.name ??
+                        'Produto removido',
                     unit: movement.unit ?? product?.unit ?? 'un',
                     brand: product?.brand ?? null,
                     sku: product?.sku ?? null,
@@ -254,11 +285,23 @@ export default function StockIndex({ products, movements }: StockPageProps) {
             current.total_output += movement.quantity;
             current.withdrawals_count += 1;
 
-            if (movement.moved_at && (!current.first_output_at || dayjs(movement.moved_at).isBefore(dayjs(current.first_output_at)))) {
+            if (
+                movement.moved_at &&
+                (!current.first_output_at ||
+                    dayjs(movement.moved_at).isBefore(
+                        dayjs(current.first_output_at),
+                    ))
+            ) {
                 current.first_output_at = movement.moved_at;
             }
 
-            if (movement.moved_at && (!current.last_output_at || dayjs(movement.moved_at).isAfter(dayjs(current.last_output_at)))) {
+            if (
+                movement.moved_at &&
+                (!current.last_output_at ||
+                    dayjs(movement.moved_at).isAfter(
+                        dayjs(current.last_output_at),
+                    ))
+            ) {
                 current.last_output_at = movement.moved_at;
             }
         }
@@ -278,15 +321,26 @@ export default function StockIndex({ products, movements }: StockPageProps) {
         }
 
         return movements
-            .filter((movement) => movement.product_id === selectedHistoryProduct.product_id)
-            .sort((a, b) => dayjs(b.moved_at).valueOf() - dayjs(a.moved_at).valueOf());
+            .filter(
+                (movement) =>
+                    movement.product_id === selectedHistoryProduct.product_id,
+            )
+            .sort(
+                (a, b) =>
+                    dayjs(b.moved_at).valueOf() - dayjs(a.moved_at).valueOf(),
+            );
     }, [movements, selectedHistoryProduct]);
 
     const getTextFilter = (
         dataIndex: keyof ProductRow,
         placeholder: string,
     ): ColumnsType<StockTableRecord>[number] => ({
-        filterDropdown: ({ selectedKeys, setSelectedKeys, confirm, clearFilters }: FilterDropdownProps) => (
+        filterDropdown: ({
+            selectedKeys,
+            setSelectedKeys,
+            confirm,
+            clearFilters,
+        }: FilterDropdownProps) => (
             <TableTextFilterDropdown
                 selectedKeys={selectedKeys}
                 setSelectedKeys={setSelectedKeys}
@@ -296,7 +350,9 @@ export default function StockIndex({ products, movements }: StockPageProps) {
             />
         ),
         onFilter: (value: Key | boolean, record: StockTableRecord) =>
-            String(record[dataIndex] ?? '').toLowerCase().includes(String(value).toLowerCase()),
+            String(record[dataIndex] ?? '')
+                .toLowerCase()
+                .includes(String(value).toLowerCase()),
     });
 
     const stockColumns: ColumnsType<StockTableRecord> = [
@@ -307,8 +363,13 @@ export default function StockIndex({ products, movements }: StockPageProps) {
             sorter: (a, b) => a.name.localeCompare(b.name),
             render: (_value, record) => (
                 <div>
-                    <p className="font-semibold text-slate-900">{record.name}</p>
-                    <p className="text-slate-500">{record.brand || 'Sem marca'}{record.sku ? ` • ${record.sku}` : ''}</p>
+                    <p className="font-semibold text-slate-900">
+                        {record.name}
+                    </p>
+                    <p className="text-slate-500">
+                        {record.brand || 'Sem marca'}
+                        {record.sku ? ` • ${record.sku}` : ''}
+                    </p>
                 </div>
             ),
             ...getTextFilter('name', 'Filtrar por produto'),
@@ -318,24 +379,42 @@ export default function StockIndex({ products, movements }: StockPageProps) {
             dataIndex: 'category',
             key: 'category',
             render: (_value, record) =>
-                record.category ? <Tag color="cyan">{record.category.name}</Tag> : '--',
-            filterDropdown: ({ selectedKeys, setSelectedKeys, confirm, clearFilters }: FilterDropdownProps) => (
+                record.category ? (
+                    <Tag color="cyan">{record.category.name}</Tag>
+                ) : (
+                    '--'
+                ),
+            filterDropdown: ({
+                selectedKeys,
+                setSelectedKeys,
+                confirm,
+                clearFilters,
+            }: FilterDropdownProps) => (
                 <div className="w-56 p-3">
                     <Select
                         value={String(selectedKeys[0] ?? '') || undefined}
                         placeholder="Filtrar categoria"
                         className="w-full"
-                        onChange={(value: string | undefined) => setSelectedKeys(value ? [value] : [])}
+                        onChange={(value: string | undefined) =>
+                            setSelectedKeys(value ? [value] : [])
+                        }
                         options={products
                             .map((product) => product.category?.name)
                             .filter((value): value is string => Boolean(value))
-                            .filter((value, index, all) => all.indexOf(value) === index)
+                            .filter(
+                                (value, index, all) =>
+                                    all.indexOf(value) === index,
+                            )
                             .sort((a, b) => a.localeCompare(b))
                             .map((value) => ({ value, label: value }))}
                         allowClear
                     />
                     <Space className="mt-3">
-                        <Button type="primary" size="small" onClick={() => confirm()}>
+                        <Button
+                            type="primary"
+                            size="small"
+                            onClick={() => confirm()}
+                        >
                             Aplicar
                         </Button>
                         <Button
@@ -360,7 +439,13 @@ export default function StockIndex({ products, movements }: StockPageProps) {
             align: 'right',
             sorter: (a, b) => a.current_stock - b.current_stock,
             render: (_value, record) => (
-                <span className={record.current_stock <= record.minimum_stock ? 'font-semibold text-[#be3d2a]' : 'font-semibold text-slate-900'}>
+                <span
+                    className={
+                        record.current_stock <= record.minimum_stock
+                            ? 'font-semibold text-[#be3d2a]'
+                            : 'font-semibold text-slate-900'
+                    }
+                >
                     {formatQuantity(record.current_stock)} {record.unit}
                 </span>
             ),
@@ -371,7 +456,8 @@ export default function StockIndex({ products, movements }: StockPageProps) {
             dataIndex: 'minimum_stock',
             key: 'minimum_stock',
             align: 'right',
-            render: (_value, record) => `${formatQuantity(record.minimum_stock)} ${record.unit}`,
+            render: (_value, record) =>
+                `${formatQuantity(record.minimum_stock)} ${record.unit}`,
             ...getTextFilter('minimum_stock', 'Filtrar por mínimo'),
         },
     ];
@@ -384,8 +470,13 @@ export default function StockIndex({ products, movements }: StockPageProps) {
             sorter: (a, b) => a.product_name.localeCompare(b.product_name),
             render: (_value, record) => (
                 <div>
-                    <p className="font-semibold text-slate-900">{record.product_name}</p>
-                    <p className="text-slate-500">{record.brand || 'Sem marca'}{record.sku ? ` • ${record.sku}` : ''}</p>
+                    <p className="font-semibold text-slate-900">
+                        {record.product_name}
+                    </p>
+                    <p className="text-slate-500">
+                        {record.brand || 'Sem marca'}
+                        {record.sku ? ` • ${record.sku}` : ''}
+                    </p>
                 </div>
             ),
         },
@@ -394,7 +485,11 @@ export default function StockIndex({ products, movements }: StockPageProps) {
             dataIndex: 'category',
             key: 'category',
             render: (_value, record) =>
-                record.category ? <Tag color="cyan">{record.category.name}</Tag> : '--',
+                record.category ? (
+                    <Tag color="cyan">{record.category.name}</Tag>
+                ) : (
+                    '--'
+                ),
         },
         {
             title: 'Saída no período',
@@ -402,7 +497,8 @@ export default function StockIndex({ products, movements }: StockPageProps) {
             key: 'total_output',
             align: 'right',
             sorter: (a, b) => a.total_output - b.total_output,
-            render: (_value, record) => `${formatQuantity(record.total_output)} ${record.unit}`,
+            render: (_value, record) =>
+                `${formatQuantity(record.total_output)} ${record.unit}`,
         },
         {
             title: 'Movimentações',
@@ -415,7 +511,9 @@ export default function StockIndex({ products, movements }: StockPageProps) {
             title: 'Última saída',
             dataIndex: 'last_output_at',
             key: 'last_output_at',
-            sorter: (a, b) => dayjs(a.last_output_at).valueOf() - dayjs(b.last_output_at).valueOf(),
+            sorter: (a, b) =>
+                dayjs(a.last_output_at).valueOf() -
+                dayjs(b.last_output_at).valueOf(),
             render: (value) => formatDate(value),
         },
         {
@@ -423,7 +521,8 @@ export default function StockIndex({ products, movements }: StockPageProps) {
             dataIndex: 'current_stock',
             key: 'current_stock',
             align: 'right',
-            render: (_value, record) => `${formatQuantity(record.current_stock)} ${record.unit}`,
+            render: (_value, record) =>
+                `${formatQuantity(record.current_stock)} ${record.unit}`,
         },
     ];
 
@@ -432,8 +531,12 @@ export default function StockIndex({ products, movements }: StockPageProps) {
             header={
                 <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
                     <div>
-                        <p className="text-sm uppercase tracking-[0.28em] text-slate-400">Estoque</p>
-                        <h1 className="mt-2 text-4xl font-semibold text-slate-900">Controle de estoque e saídas dos produtos.</h1>
+                        <p className="text-sm uppercase tracking-[0.28em] text-slate-400">
+                            Estoque
+                        </p>
+                        <h1 className="mt-2 text-[1.75rem] font-semibold leading-tight text-slate-900 sm:text-4xl">
+                            Controle de estoque e saídas dos produtos.
+                        </h1>
                     </div>
                 </div>
             }
@@ -444,7 +547,7 @@ export default function StockIndex({ products, movements }: StockPageProps) {
                 title="Estoque e saídas"
                 description={
                     activeTab === 'stock'
-                        ? `${filteredProducts.length} produtos encontrados. Clique em uma linha para retirar do estoque.`
+                        ? `${filteredProducts.length} produtos encontrados. Escolha um produto para retirar do estoque.`
                         : `${outputSummary.length} produtos com saídas no período selecionado.`
                 }
                 actions={
@@ -454,12 +557,24 @@ export default function StockIndex({ products, movements }: StockPageProps) {
                                 <InputLabel value="Período de saída" />
                                 <ResponsiveDateRangePicker
                                     value={[
-                                        outputStartDate ? dayjs(outputStartDate) : null,
-                                        outputEndDate ? dayjs(outputEndDate) : null,
+                                        outputStartDate
+                                            ? dayjs(outputStartDate)
+                                            : null,
+                                        outputEndDate
+                                            ? dayjs(outputEndDate)
+                                            : null,
                                     ]}
                                     onChange={([startDate, endDate]) => {
-                                        setOutputStartDate(startDate ? startDate.format('YYYY-MM-DD') : '');
-                                        setOutputEndDate(endDate ? endDate.format('YYYY-MM-DD') : '');
+                                        setOutputStartDate(
+                                            startDate
+                                                ? startDate.format('YYYY-MM-DD')
+                                                : '',
+                                        );
+                                        setOutputEndDate(
+                                            endDate
+                                                ? endDate.format('YYYY-MM-DD')
+                                                : '',
+                                        );
                                     }}
                                     className="mt-2 w-full min-w-0 lg:min-w-[336px]"
                                     placeholder={['De', 'Até']}
@@ -469,11 +584,17 @@ export default function StockIndex({ products, movements }: StockPageProps) {
 
                         <div className="w-full sm:w-80">
                             {activeTab === 'outputs' ? (
-                                <InputLabel value="Pesquisar" className="invisible" aria-hidden="true" />
+                                <InputLabel
+                                    value="Pesquisar"
+                                    className="invisible"
+                                    aria-hidden="true"
+                                />
                             ) : null}
                             <Input
                                 value={search}
-                                onChange={(event) => setSearch(event.target.value)}
+                                onChange={(event) =>
+                                    setSearch(event.target.value)
+                                }
                                 placeholder={
                                     activeTab === 'stock'
                                         ? 'Pesquisar produto, marca, SKU ou categoria'
@@ -481,7 +602,11 @@ export default function StockIndex({ products, movements }: StockPageProps) {
                                 }
                                 allowClear
                                 size="large"
-                                className={activeTab === 'outputs' ? 'mt-2 w-full' : 'w-full'}
+                                className={
+                                    activeTab === 'outputs'
+                                        ? 'mt-2 w-full'
+                                        : 'w-full'
+                                }
                             />
                         </div>
                     </div>
@@ -499,25 +624,35 @@ export default function StockIndex({ products, movements }: StockPageProps) {
                                     rowKey="key"
                                     columns={stockColumns}
                                     dataSource={dataSource}
-                                    pagination={{ pageSize: 12, showSizeChanger: true }}
+                                    pagination={{
+                                        pageSize: 12,
+                                        showSizeChanger: true,
+                                    }}
                                     size="middle"
                                     scroll={{ x: 980 }}
                                     rowClassName={(record) =>
-                                        record.type === 'stockable' && record.current_stock > 0
+                                        record.type === 'stockable' &&
+                                        record.current_stock > 0
                                             ? 'cursor-pointer'
                                             : 'opacity-80'
                                     }
                                     onRow={(record) => ({
                                         onClick: (event) => {
-                                            const target = event.target as HTMLElement;
+                                            const target =
+                                                event.target as HTMLElement;
 
                                             if (
-                                                target.closest('button, a, input, label, textarea, .ant-input, .ant-select')
+                                                target.closest(
+                                                    'button, a, input, label, textarea, .ant-input, .ant-select',
+                                                )
                                             ) {
                                                 return;
                                             }
 
-                                            if (record.type !== 'stockable' || record.current_stock <= 0) {
+                                            if (
+                                                record.type !== 'stockable' ||
+                                                record.current_stock <= 0
+                                            ) {
                                                 return;
                                             }
 
@@ -526,17 +661,30 @@ export default function StockIndex({ products, movements }: StockPageProps) {
                                     })}
                                     mobileRenderCard={(record) => {
                                         const canWithdraw =
-                                            record.type === 'stockable' && record.current_stock > 0;
-                                        const lowStock = record.current_stock <= record.minimum_stock;
+                                            record.type === 'stockable' &&
+                                            record.current_stock > 0;
+                                        const lowStock =
+                                            record.current_stock <=
+                                            record.minimum_stock;
 
                                         return (
                                             <ResponsiveCard
                                                 key={record.key}
-                                                tone={canWithdraw ? 'default' : 'muted'}
-                                                className={!canWithdraw ? 'text-slate-500' : ''}
+                                                tone={
+                                                    canWithdraw
+                                                        ? 'default'
+                                                        : 'muted'
+                                                }
+                                                className={
+                                                    !canWithdraw
+                                                        ? 'text-slate-500'
+                                                        : ''
+                                                }
                                                 onClick={() => {
                                                     if (canWithdraw) {
-                                                        openWithdrawModal(record);
+                                                        openWithdrawModal(
+                                                            record,
+                                                        );
                                                     }
                                                 }}
                                             >
@@ -551,25 +699,39 @@ export default function StockIndex({ products, movements }: StockPageProps) {
                                                                     : 'bg-slate-900 text-white'
                                                             }`}
                                                         >
-                                                            {formatQuantity(record.current_stock)} {record.unit}
+                                                            {formatQuantity(
+                                                                record.current_stock,
+                                                            )}{' '}
+                                                            {record.unit}
                                                         </span>
                                                     }
                                                 />
 
                                                 <ResponsiveCardPills>
                                                     <ResponsiveCardPill tone="warm">
-                                                        {record.category?.name ?? 'Sem categoria'}
+                                                        {record.category
+                                                            ?.name ??
+                                                            'Sem categoria'}
                                                     </ResponsiveCardPill>
                                                     <ResponsiveCardPill>
-                                                        {record.type === 'stockable' ? 'Estocável' : 'Não estocável'}
+                                                        {record.type ===
+                                                        'stockable'
+                                                            ? 'Estocável'
+                                                            : 'Não estocável'}
                                                     </ResponsiveCardPill>
                                                 </ResponsiveCardPills>
 
-                                                <ResponsiveCardFields columns={2}>
+                                                <ResponsiveCardFields
+                                                    columns={2}
+                                                >
                                                     <ResponsiveCardField
                                                         label="Estoque:"
                                                         value={`${formatQuantity(record.current_stock)} ${record.unit}`}
-                                                        tone={lowStock ? 'danger' : 'default'}
+                                                        tone={
+                                                            lowStock
+                                                                ? 'danger'
+                                                                : 'default'
+                                                        }
                                                     />
                                                     <ResponsiveCardField
                                                         label="Mínimo:"
@@ -597,47 +759,72 @@ export default function StockIndex({ products, movements }: StockPageProps) {
                                 <div className="space-y-4">
                                     <div className="flex flex-wrap gap-2">
                                         <Tag color="geekblue">
-                                            Período: {formatDate(outputStartDate)} até {formatDate(outputEndDate)}
+                                            Período:{' '}
+                                            {formatDate(outputStartDate)} até{' '}
+                                            {formatDate(outputEndDate)}
                                         </Tag>
-                                        <Tag color="cyan">{filteredOutputMovements.length} saídas registradas</Tag>
+                                        <Tag color="cyan">
+                                            {filteredOutputMovements.length}{' '}
+                                            saídas registradas
+                                        </Tag>
                                     </div>
 
                                     <ResponsiveDataTable<OutputSummaryRow>
                                         rowKey="key"
                                         columns={outputColumns}
                                         dataSource={outputSummary}
-                                        pagination={{ pageSize: 12, showSizeChanger: true }}
+                                        pagination={{
+                                            pageSize: 12,
+                                            showSizeChanger: true,
+                                        }}
                                         size="middle"
                                         scroll={{ x: 980 }}
                                         rowClassName={() => 'cursor-pointer'}
                                         onRow={(record) => ({
-                                            onClick: () => setSelectedHistoryProduct(record),
+                                            onClick: () =>
+                                                setSelectedHistoryProduct(
+                                                    record,
+                                                ),
                                         })}
                                         mobileRenderCard={(record) => (
                                             <ResponsiveCard
                                                 key={record.key}
-                                                onClick={() => setSelectedHistoryProduct(record)}
+                                                onClick={() =>
+                                                    setSelectedHistoryProduct(
+                                                        record,
+                                                    )
+                                                }
                                             >
                                                 <ResponsiveCardHeader
                                                     title={record.product_name}
                                                     subtitle={`${record.brand || 'Sem marca'}${record.sku ? ` • ${record.sku}` : ''}`}
                                                     trailing={
                                                         <span className="rounded-full bg-[#fff1ec] px-3 py-1 text-sm font-semibold text-[#be3d2a]">
-                                                            {formatQuantity(record.total_output)} {record.unit}
+                                                            {formatQuantity(
+                                                                record.total_output,
+                                                            )}{' '}
+                                                            {record.unit}
                                                         </span>
                                                     }
                                                 />
 
                                                 <ResponsiveCardPills>
                                                     <ResponsiveCardPill tone="warm">
-                                                        {record.category?.name ?? 'Sem categoria'}
+                                                        {record.category
+                                                            ?.name ??
+                                                            'Sem categoria'}
                                                     </ResponsiveCardPill>
                                                     <ResponsiveCardPill>
-                                                        {record.withdrawals_count} saídas
+                                                        {
+                                                            record.withdrawals_count
+                                                        }{' '}
+                                                        saídas
                                                     </ResponsiveCardPill>
                                                 </ResponsiveCardPills>
 
-                                                <ResponsiveCardFields columns={2}>
+                                                <ResponsiveCardFields
+                                                    columns={2}
+                                                >
                                                     <ResponsiveCardField
                                                         label="Saída no período:"
                                                         value={`${formatQuantity(record.total_output)} ${record.unit}`}
@@ -648,11 +835,15 @@ export default function StockIndex({ products, movements }: StockPageProps) {
                                                     />
                                                     <ResponsiveCardField
                                                         label="Primeira saída:"
-                                                        value={formatDate(record.first_output_at)}
+                                                        value={formatDate(
+                                                            record.first_output_at,
+                                                        )}
                                                     />
                                                     <ResponsiveCardField
                                                         label="Última saída:"
-                                                        value={formatDate(record.last_output_at)}
+                                                        value={formatDate(
+                                                            record.last_output_at,
+                                                        )}
                                                     />
                                                 </ResponsiveCardFields>
                                             </ResponsiveCard>
@@ -709,16 +900,22 @@ export default function StockIndex({ products, movements }: StockPageProps) {
                 <div className="p-5 sm:p-6">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                         <div>
-                            <p className="text-sm uppercase tracking-[0.25em] text-slate-400">Histórico de movimentação</p>
+                            <p className="text-sm uppercase tracking-[0.25em] text-slate-400">
+                                Histórico de movimentação
+                            </p>
                             <h2 className="mt-2 text-3xl font-semibold text-slate-900">
                                 {selectedHistoryProduct?.product_name ?? '--'}
                             </h2>
                             <p className="mt-2 text-sm leading-6 text-slate-500">
-                                Veja quando o produto entrou por compra e quando saiu do estoque.
+                                Veja quando o produto entrou por compra e quando
+                                saiu do estoque.
                             </p>
                         </div>
 
-                        <SecondaryButton type="button" onClick={() => setSelectedHistoryProduct(null)}>
+                        <SecondaryButton
+                            type="button"
+                            onClick={() => setSelectedHistoryProduct(null)}
+                        >
                             Fechar
                         </SecondaryButton>
                     </div>
@@ -726,42 +923,76 @@ export default function StockIndex({ products, movements }: StockPageProps) {
                     <div className="mt-6 space-y-3">
                         {historyRows.length > 0 ? (
                             historyRows.map((movement) => (
-                                <ResponsiveCard key={movement.id} tone={movement.direction === 'inflow' ? 'default' : 'warm'}>
+                                <ResponsiveCard
+                                    key={movement.id}
+                                    tone={
+                                        movement.direction === 'inflow'
+                                            ? 'default'
+                                            : 'warm'
+                                    }
+                                >
                                     <ResponsiveCardHeader
-                                        eyebrow={formatMovementMoment(movement.moved_at)}
-                                        title={movement.product_name ?? 'Produto removido'}
+                                        eyebrow={formatMovementMoment(
+                                            movement.moved_at,
+                                        )}
+                                        title={
+                                            movement.product_name ??
+                                            'Produto removido'
+                                        }
                                         subtitle={`${movementOriginLabel(movement.origin)}${movement.reference ? ` • ${movement.reference}` : ''}`}
                                         trailing={
                                             <span
                                                 className={`rounded-full px-3 py-1 text-sm font-semibold ${
-                                                    movement.direction === 'inflow'
+                                                    movement.direction ===
+                                                    'inflow'
                                                         ? 'bg-green-100 text-green-700'
                                                         : 'bg-[#fff1ec] text-[#be3d2a]'
                                                 }`}
                                             >
-                                                {movement.direction === 'inflow' ? '+' : '-'} {formatQuantity(movement.quantity)} {movement.unit ?? 'un'}
+                                                {movement.direction === 'inflow'
+                                                    ? '+'
+                                                    : '-'}{' '}
+                                                {formatQuantity(
+                                                    movement.quantity,
+                                                )}{' '}
+                                                {movement.unit ?? 'un'}
                                             </span>
                                         }
                                     />
 
                                     <ResponsiveCardPills>
-                                        <ResponsiveCardPill tone={movement.direction === 'inflow' ? 'default' : 'warm'}>
-                                            {movementDirectionLabel(movement.direction)}
+                                        <ResponsiveCardPill
+                                            tone={
+                                                movement.direction === 'inflow'
+                                                    ? 'default'
+                                                    : 'warm'
+                                            }
+                                        >
+                                            {movementDirectionLabel(
+                                                movement.direction,
+                                            )}
                                         </ResponsiveCardPill>
-                                        <ResponsiveCardPill>{movementOriginLabel(movement.origin)}</ResponsiveCardPill>
+                                        <ResponsiveCardPill>
+                                            {movementOriginLabel(
+                                                movement.origin,
+                                            )}
+                                        </ResponsiveCardPill>
                                     </ResponsiveCardPills>
 
-                                    <ResponsiveCardFields>
-                                        <ResponsiveCardField
-                                            label="Observações:"
-                                            value={movement.notes || 'Sem observações.'}
-                                        />
-                                    </ResponsiveCardFields>
+                                    {movement.notes ? (
+                                        <ResponsiveCardFields>
+                                            <ResponsiveCardField
+                                                label="Observações:"
+                                                value={movement.notes}
+                                            />
+                                        </ResponsiveCardFields>
+                                    ) : null}
                                 </ResponsiveCard>
                             ))
                         ) : (
                             <div className="rounded-[26px] border border-white/80 bg-white px-4 py-8 text-center text-sm text-slate-500 shadow-[0_24px_60px_-42px_rgba(15,23,42,0.45)]">
-                                Nenhuma movimentação encontrada para este produto.
+                                Nenhuma movimentação encontrada para este
+                                produto.
                             </div>
                         )}
                     </div>

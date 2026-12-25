@@ -30,53 +30,59 @@ export default function Edit({
     active_house_id: number | null;
     weekly_summary: boolean;
 }>) {
+    const card =
+        'rounded-[28px] border border-white/80 bg-white/90 p-4 shadow-[0_24px_70px_-38px_rgba(15,23,42,0.35)] sm:p-6';
+
     return (
         <AuthenticatedLayout
             header={
-                <h2 className="text-xl font-semibold leading-tight text-gray-800">
-                    Perfil
-                </h2>
+                <div>
+                    <p className="text-sm uppercase tracking-[0.28em] text-slate-400">
+                        Perfil
+                    </p>
+                    <h1 className="mt-2 text-[1.75rem] font-semibold leading-tight text-slate-900 sm:text-4xl">
+                        Sua conta e suas casas.
+                    </h1>
+                </div>
             }
         >
             <Head title="Perfil" />
 
-            <div className="py-12">
-                <div className="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
-                    <div className="bg-white p-4 shadow sm:rounded-lg sm:p-8">
-                        <ManageHousesForm
-                            houses={houses}
-                            active_house_id={active_house_id}
-                            className="max-w-4xl"
-                        />
-                    </div>
+            <div className="grid gap-4 sm:gap-6 xl:grid-cols-2">
+                <section className={`${card} xl:col-span-2`}>
+                    <ManageHousesForm
+                        houses={houses}
+                        active_house_id={active_house_id}
+                        className="max-w-4xl"
+                    />
+                </section>
 
-                    <div className="bg-white p-4 shadow sm:rounded-lg sm:p-8">
-                        <UpdateProfileInformationForm
-                            mustVerifyEmail={mustVerifyEmail}
-                            status={status}
-                            className="max-w-xl"
-                        />
-                    </div>
+                <section className={card}>
+                    <UpdateProfileInformationForm
+                        mustVerifyEmail={mustVerifyEmail}
+                        status={status}
+                        className="max-w-xl"
+                    />
+                </section>
 
-                    <div className="bg-white p-4 shadow sm:rounded-lg sm:p-8">
-                        <WeeklySummaryForm
-                            enabled={weekly_summary}
-                            className="max-w-xl"
-                        />
-                    </div>
+                <section className={card}>
+                    <WeeklySummaryForm
+                        enabled={weekly_summary}
+                        className="max-w-xl"
+                    />
+                </section>
 
-                    <div className="bg-white p-4 shadow sm:rounded-lg sm:p-8">
-                        <UpdatePasswordForm className="max-w-xl" />
-                    </div>
+                <section className={card}>
+                    <UpdatePasswordForm className="max-w-xl" />
+                </section>
 
-                    <div className="bg-white p-4 shadow sm:rounded-lg sm:p-8">
-                        <InstallAppShortcut className="max-w-xl" />
-                    </div>
+                <section className={card}>
+                    <InstallAppShortcut className="max-w-xl" />
+                </section>
 
-                    <div className="bg-white p-4 shadow sm:rounded-lg sm:p-8">
-                        <DeleteUserForm className="max-w-xl" />
-                    </div>
-                </div>
+                <section className={`${card} xl:col-span-2`}>
+                    <DeleteUserForm className="max-w-xl" />
+                </section>
             </div>
         </AuthenticatedLayout>
     );

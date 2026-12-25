@@ -13,15 +13,19 @@ export default function GroupingToolbar({
     onChangeGroupBy,
 }: GroupingToolbarProps) {
     return (
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[24px] bg-[#f8f4ec] px-4 py-4">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[24px] bg-[#f8f4ec] px-4 py-3 sm:mb-5 sm:py-4">
             <div>
-                <p className="text-sm font-semibold text-slate-700">{entriesCount} registros carregados</p>
-                <p className="text-sm text-slate-500">
-                    Use os filtros do cabeçalho, clique na linha para editar e agrupe quando fizer sentido.
+                <p className="text-sm font-semibold text-slate-700">
+                    {entriesCount} compras
+                </p>
+                {/* Os filtros de cabeçalho só existem na tabela do desktop. */}
+                <p className="hidden text-sm text-slate-500 md:block">
+                    Use os filtros do cabeçalho, clique na linha para editar e
+                    agrupe quando fizer sentido.
                 </p>
             </div>
 
-            <div className="flex min-w-[260px] items-center gap-3">
+            <div className="flex w-full items-center gap-3 sm:w-auto sm:min-w-[260px]">
                 <Select
                     value={groupBy}
                     className="w-full"
@@ -31,11 +35,18 @@ export default function GroupingToolbar({
                         { value: 'none', label: 'Sem agrupamento' },
                         { value: 'product', label: 'Agrupar por produto' },
                         { value: 'source', label: 'Agrupar por origem' },
-                        { value: 'invoice_reference', label: 'Agrupar por referência' },
+                        {
+                            value: 'invoice_reference',
+                            label: 'Agrupar por referência',
+                        },
                         { value: 'date', label: 'Agrupar por data' },
                     ]}
                 />
-                {groupBy !== 'none' && <Button onClick={() => onChangeGroupBy('none')}>Limpar</Button>}
+                {groupBy !== 'none' && (
+                    <Button onClick={() => onChangeGroupBy('none')}>
+                        Limpar
+                    </Button>
+                )}
             </div>
         </div>
     );

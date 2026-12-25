@@ -81,7 +81,9 @@ export default function NfceQrScanner({
 
             setLastDetectedUrl(extractedUrl);
             setStatus('success');
-            setScannerMessage('QR Code lido. Revise o link e clique em Buscar nota.');
+            setScannerMessage(
+                'QR Code lido. Revise o link e toque em Buscar nota.',
+            );
             stopScanning();
             onDetected(extractedUrl);
         },
@@ -92,8 +94,13 @@ export default function NfceQrScanner({
         const video = videoRef.current;
         const canvas = canvasRef.current;
 
-        if (!video || !canvas || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
-            animationFrameRef.current = window.requestAnimationFrame(scanCurrentFrame);
+        if (
+            !video ||
+            !canvas ||
+            video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA
+        ) {
+            animationFrameRef.current =
+                window.requestAnimationFrame(scanCurrentFrame);
 
             return;
         }
@@ -102,7 +109,8 @@ export default function NfceQrScanner({
         const height = video.videoHeight;
 
         if (!width || !height) {
-            animationFrameRef.current = window.requestAnimationFrame(scanCurrentFrame);
+            animationFrameRef.current =
+                window.requestAnimationFrame(scanCurrentFrame);
 
             return;
         }
@@ -131,7 +139,8 @@ export default function NfceQrScanner({
             return;
         }
 
-        animationFrameRef.current = window.requestAnimationFrame(scanCurrentFrame);
+        animationFrameRef.current =
+            window.requestAnimationFrame(scanCurrentFrame);
     }, [handleDecodedPayload, stopScanning]);
 
     const startScanning = useCallback(async () => {
@@ -163,8 +172,11 @@ export default function NfceQrScanner({
             await video.play();
 
             setStatus('scanning');
-            setScannerMessage('Câmera ativa. Posicione o QR Code dentro da área visível.');
-            animationFrameRef.current = window.requestAnimationFrame(scanCurrentFrame);
+            setScannerMessage(
+                'Câmera ativa. Posicione o QR Code dentro da área visível.',
+            );
+            animationFrameRef.current =
+                window.requestAnimationFrame(scanCurrentFrame);
         } catch (error) {
             setStatus('error');
             setScannerMessage(
@@ -193,7 +205,9 @@ export default function NfceQrScanner({
                 canvas.width = bitmap.width;
                 canvas.height = bitmap.height;
 
-                const context = canvas.getContext('2d', { willReadFrequently: true });
+                const context = canvas.getContext('2d', {
+                    willReadFrequently: true,
+                });
 
                 if (!context) {
                     throw new Error('scanner-context-unavailable');
@@ -201,8 +215,17 @@ export default function NfceQrScanner({
 
                 context.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height);
 
-                const imageData = context.getImageData(0, 0, bitmap.width, bitmap.height);
-                const decoded = jsQR(imageData.data, bitmap.width, bitmap.height);
+                const imageData = context.getImageData(
+                    0,
+                    0,
+                    bitmap.width,
+                    bitmap.height,
+                );
+                const decoded = jsQR(
+                    imageData.data,
+                    bitmap.width,
+                    bitmap.height,
+                );
 
                 bitmap.close();
 
@@ -260,7 +283,7 @@ export default function NfceQrScanner({
                         <div className="h-52 w-52 rounded-[32px] border-2 border-dashed border-white/70 bg-white/5 shadow-[0_0_0_9999px_rgba(15,23,42,0.38)]" />
                     </div>
 
-                    <div className="absolute left-4 top-4 rounded-full bg-white/12 px-3 py-1 text-xs font-medium text-white backdrop-blur">
+                    <div className="bg-white/12 absolute left-4 top-4 rounded-full px-3 py-1 text-xs font-medium text-white backdrop-blur">
                         {status === 'scanning'
                             ? 'Câmera ativa'
                             : status === 'starting'
@@ -280,10 +303,12 @@ export default function NfceQrScanner({
                 <div className="flex items-start gap-3">
                     <ScanLine className="mt-0.5 h-5 w-5 text-slate-500" />
                     <div className="space-y-2">
-                        <p className="text-sm font-medium text-slate-700">{scannerMessage}</p>
+                        <p className="text-sm font-medium text-slate-700">
+                            {scannerMessage}
+                        </p>
                         <p className="text-sm text-slate-500">
-                            Se preferir, você pode enviar uma foto do QR Code ou continuar colando o
-                            link manualmente.
+                            Se preferir, você pode enviar uma foto do QR Code ou
+                            continuar colando o link manualmente.
                         </p>
                     </div>
                 </div>
@@ -323,8 +348,12 @@ export default function NfceQrScanner({
                     <div className="flex items-start gap-3">
                         <Link2 className="mt-0.5 h-5 w-5 text-emerald-600" />
                         <div className="space-y-1">
-                            <p className="text-sm font-medium text-emerald-800">Link identificado</p>
-                            <p className="break-all text-sm text-emerald-700">{lastDetectedUrl}</p>
+                            <p className="text-sm font-medium text-emerald-800">
+                                Link identificado
+                            </p>
+                            <p className="break-all text-sm text-emerald-700">
+                                {lastDetectedUrl}
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -332,8 +361,8 @@ export default function NfceQrScanner({
 
             {!cameraSupported ? (
                 <div className="rounded-[24px] border border-amber-200 bg-amber-50 px-4 py-4 text-sm text-amber-800">
-                    Seu navegador não expoe acesso a câmera nesta tela. Use a opção de imagem ou cole
-                    o link da NFC-e manualmente.
+                    Seu navegador não expoe acesso a câmera nesta tela. Use a
+                    opção de imagem ou cole o link da NFC-e manualmente.
                 </div>
             ) : null}
         </div>

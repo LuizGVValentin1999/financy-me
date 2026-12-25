@@ -1,24 +1,30 @@
-import '../css/app.css';
 import 'antd/dist/reset.css';
+import '../css/app.css';
 import './bootstrap';
 
+import FlashToaster from '@/Components/FlashToaster';
+import type { PageProps } from '@/types';
+import { createInertiaApp } from '@inertiajs/react';
 import { App as AntdApp, ConfigProvider } from 'antd';
 import type { Locale } from 'antd/es/locale';
 import ptBRModule from 'antd/locale/pt_BR.js';
-import { createInertiaApp } from '@inertiajs/react';
 import dayjs from 'dayjs';
 import 'dayjs/locale/pt-br';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Financy-me';
-const ptBR = ('default' in ptBRModule ? ptBRModule.default : ptBRModule) as Locale;
+const ptBR = (
+    'default' in ptBRModule ? ptBRModule.default : ptBRModule
+) as Locale;
 
 dayjs.locale('pt-br');
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        const isSecureContext = window.location.protocol === 'https:' || window.location.hostname === 'localhost';
+        const isSecureContext =
+            window.location.protocol === 'https:' ||
+            window.location.hostname === 'localhost';
 
         if (isSecureContext) {
             navigator.serviceWorker.register('/sw.js').catch(() => {
@@ -43,20 +49,20 @@ createInertiaApp({
                 locale={ptBR}
                 theme={{
                     token: {
-                        colorPrimary: '#6f8ea8',
-                        colorPrimaryHover: '#7f9cb4',
-                        colorPrimaryActive: '#5b7891',
+                        colorPrimary: '#5b7891',
+                        colorPrimaryHover: '#6a87a0',
+                        colorPrimaryActive: '#4a6680',
                         colorPrimaryBg: '#edf3f7',
                         colorPrimaryBgHover: '#e5eef4',
                         colorPrimaryBorder: '#bfd0dc',
                         colorPrimaryBorderHover: '#9db6c7',
-                        colorPrimaryText: '#5b7891',
-                        colorPrimaryTextHover: '#506d86',
+                        colorPrimaryText: '#4a6680',
+                        colorPrimaryTextHover: '#3f5a71',
                         colorPrimaryTextActive: '#435d74',
-                        colorInfo: '#6f8ea8',
-                        colorLink: '#6f8ea8',
-                        colorLinkHover: '#7f9cb4',
-                        colorLinkActive: '#5b7891',
+                        colorInfo: '#5b7891',
+                        colorLink: '#5b7891',
+                        colorLinkHover: '#6a87a0',
+                        colorLinkActive: '#4a6680',
                         colorSuccess: '#1e7a8a',
                         colorError: '#be3d2a',
                         colorBorder: '#e8ddd0',
@@ -92,10 +98,10 @@ createInertiaApp({
                             optionSelectedBg: 'rgba(111, 142, 168, 0.14)',
                         },
                         Tabs: {
-                            inkBarColor: '#6f8ea8',
-                            itemActiveColor: '#5b7891',
-                            itemHoverColor: '#7f9cb4',
-                            itemSelectedColor: '#5b7891',
+                            inkBarColor: '#5b7891',
+                            itemActiveColor: '#4a6680',
+                            itemHoverColor: '#6a87a0',
+                            itemSelectedColor: '#4a6680',
                         },
                         Modal: {
                             borderRadiusLG: 24,
@@ -104,6 +110,12 @@ createInertiaApp({
                 }}
             >
                 <AntdApp>
+                    <FlashToaster
+                        initialFlash={
+                            (props.initialPage.props as unknown as PageProps)
+                                .flash
+                        }
+                    />
                     <App {...props} />
                 </AntdApp>
             </ConfigProvider>,

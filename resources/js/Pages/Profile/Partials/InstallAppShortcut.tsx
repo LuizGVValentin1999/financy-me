@@ -15,16 +15,28 @@ const isStandaloneMode = () => {
         return false;
     }
 
-    const iosStandalone = typeof (window.navigator as Navigator & { standalone?: boolean }).standalone === 'boolean'
-        ? Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone)
-        : false;
+    const iosStandalone =
+        typeof (window.navigator as Navigator & { standalone?: boolean })
+            .standalone === 'boolean'
+            ? Boolean(
+                  (window.navigator as Navigator & { standalone?: boolean })
+                      .standalone,
+              )
+            : false;
 
-    return iosStandalone || window.matchMedia('(display-mode: standalone)').matches;
+    return (
+        iosStandalone || window.matchMedia('(display-mode: standalone)').matches
+    );
 };
 
-export default function InstallAppShortcut({ className = '' }: { className?: string }) {
+export default function InstallAppShortcut({
+    className = '',
+}: {
+    className?: string;
+}) {
     const { message } = useAntdApp();
-    const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+    const [deferredPrompt, setDeferredPrompt] =
+        useState<BeforeInstallPromptEvent | null>(null);
     const [isInstalled, setIsInstalled] = useState(isStandaloneMode());
 
     const isIos = useMemo(() => {
@@ -47,11 +59,17 @@ export default function InstallAppShortcut({ className = '' }: { className?: str
             setDeferredPrompt(null);
         };
 
-        window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+        window.addEventListener(
+            'beforeinstallprompt',
+            handleBeforeInstallPrompt,
+        );
         window.addEventListener('appinstalled', handleInstalled);
 
         return () => {
-            window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+            window.removeEventListener(
+                'beforeinstallprompt',
+                handleBeforeInstallPrompt,
+            );
             window.removeEventListener('appinstalled', handleInstalled);
         };
     }, []);
@@ -77,24 +95,35 @@ export default function InstallAppShortcut({ className = '' }: { className?: str
         }
 
         if (isIos) {
-            message.info('No iPhone: toque em Compartilhar e depois em Adicionar à Tela de Início.');
+            message.info(
+                'No iPhone: toque em Compartilhar e depois em Adicionar à Tela de Início.',
+            );
             return;
         }
 
-        message.info('Use o menu do navegador e escolha Instalar app ou Adicionar à tela inicial.');
+        message.info(
+            'Use o menu do navegador e escolha Instalar app ou Adicionar à tela inicial.',
+        );
     };
 
     return (
         <section className={className}>
             <header>
-                <h2 className="text-lg font-medium text-gray-900">App no celular</h2>
+                <h2 className="text-xl font-semibold text-slate-900">
+                    App no celular
+                </h2>
                 <p className="mt-1 text-sm text-gray-600">
-                    Instale o Financy-me no seu dispositivo para abrir em modo app, sem barra de URL.
+                    Instale o Financy-me no seu dispositivo para abrir em modo
+                    app, sem barra de URL.
                 </p>
             </header>
 
             <div className="mt-6">
-                <PrimaryButton type="button" onClick={handleInstall} disabled={isInstalled}>
+                <PrimaryButton
+                    type="button"
+                    onClick={handleInstall}
+                    disabled={isInstalled}
+                >
                     {isInstalled ? 'App instalado' : 'Instalar app'}
                 </PrimaryButton>
             </div>

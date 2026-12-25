@@ -1,7 +1,10 @@
-import FormEntityModal from '@/Components/FormEntityModal';
-import SecondaryButton from '@/Components/SecondaryButton';
 import LabeledInputField from '@/Components/form-fields/LabeledInputField';
 import LabeledSelectField from '@/Components/form-fields/LabeledSelectField';
+import FormEntityModal from '@/Components/FormEntityModal';
+import InputError from '@/Components/InputError';
+import InputLabel from '@/Components/InputLabel';
+import SecondaryButton from '@/Components/SecondaryButton';
+import { Segmented } from 'antd';
 import { FormEvent } from 'react';
 
 interface FinancialEntryModalProps {
@@ -81,19 +84,26 @@ export default function FinancialEntryModal({
             }
         >
             <div className="grid gap-4 sm:grid-cols-2">
-                <LabeledSelectField
-                    id="direction"
-                    label="Direção"
-                    value={data.direction}
-                    onChange={(value) => setData('direction', value)}
-                    options={directionOptions}
-                    error={errors.direction}
-                    disabled={readOnly}
-                />
+                <div>
+                    <InputLabel htmlFor="direction" value="Tipo" />
+                    <Segmented
+                        id="direction"
+                        block
+                        size="large"
+                        className="mt-2"
+                        value={data.direction}
+                        onChange={(value) =>
+                            setData('direction', String(value))
+                        }
+                        options={directionOptions}
+                        disabled={readOnly}
+                    />
+                    <InputError message={errors.direction} className="mt-2" />
+                </div>
                 <LabeledInputField
                     id="amount"
                     label="Valor"
-                    type="number"
+                    type="money"
                     min="0.01"
                     step="0.01"
                     value={data.amount}

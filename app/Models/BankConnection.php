@@ -30,4 +30,9 @@ class BankConnection extends Model
     {
         return $this->hasMany(BankAccount::class);
     }
+
+    public function investments(): HasMany
+    {
+        return $this->hasMany(Investment::class);
+    }
 }

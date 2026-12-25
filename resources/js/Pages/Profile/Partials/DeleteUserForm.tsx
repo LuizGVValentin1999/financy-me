@@ -12,9 +12,9 @@ export default function DeleteUserForm({
 }: {
     className?: string;
 }) {
-    const [confirmationMode, setConfirmationMode] = useState<'account' | 'account_and_house' | null>(
-        null,
-    );
+    const [confirmationMode, setConfirmationMode] = useState<
+        'account' | 'account_and_house' | null
+    >(null);
     const passwordInput = useRef<HTMLInputElement>(null);
 
     const {
@@ -62,7 +62,7 @@ export default function DeleteUserForm({
     return (
         <section className={`space-y-6 ${className}`}>
             <header>
-                <h2 className="text-lg font-medium text-gray-900">
+                <h2 className="text-xl font-semibold text-slate-900">
                     Excluir conta
                 </h2>
 
@@ -77,14 +77,16 @@ export default function DeleteUserForm({
                 <DangerButton onClick={() => confirmUserDeletion('account')}>
                     Excluir conta
                 </DangerButton>
-                <DangerButton onClick={() => confirmUserDeletion('account_and_house')}>
+                <DangerButton
+                    onClick={() => confirmUserDeletion('account_and_house')}
+                >
                     Excluir conta e casa ativa
                 </DangerButton>
             </div>
 
             <Modal show={confirmationMode !== null} onClose={closeModal}>
                 <form noValidate onSubmit={deleteUser} className="p-6">
-                    <h2 className="text-lg font-medium text-gray-900">
+                    <h2 className="text-xl font-semibold text-slate-900">
                         {isDeletingHouse
                             ? 'Tem certeza que deseja excluir sua conta e a casa ativa?'
                             : 'Tem certeza que deseja excluir sua conta?'}

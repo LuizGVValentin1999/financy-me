@@ -1,10 +1,9 @@
-import { router } from '@inertiajs/react';
-import { Button, Collapse, Space, Tag } from 'antd';
 import { useAntdApp } from '@/hooks/useAntdApp';
 import CreateHouseModal from '@/Pages/Profile/Partials/components/CreateHouseModal';
 import JoinHouseModal from '@/Pages/Profile/Partials/components/JoinHouseModal';
-import { useState } from 'react';
-import { FormEventHandler } from 'react';
+import { router } from '@inertiajs/react';
+import { Button, Collapse, Space, Tag } from 'antd';
+import { FormEventHandler, useState } from 'react';
 
 interface House {
     id: number;
@@ -39,20 +38,26 @@ export default function ManageHousesForm({
         code: '',
         password: '',
     });
-    const [createErrors, setCreateErrors] = useState<Record<string, string>>({});
+    const [createErrors, setCreateErrors] = useState<Record<string, string>>(
+        {},
+    );
     const [joinErrors, setJoinErrors] = useState<Record<string, string>>({});
     const [isLoadingCreate, setIsLoadingCreate] = useState(false);
     const [isLoadingJoin, setIsLoadingJoin] = useState(false);
 
     const handleSetActive = (houseId: number) => {
-        router.patch(route('house.set-active', houseId), {}, {
-            preserveScroll: true,
-            onSuccess: () => {
-                message.info('Casa alterada com sucesso!');
-                // Reload the page to ensure all data is fresh
-                router.reload();
+        router.patch(
+            route('house.set-active', houseId),
+            {},
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    message.success('Casa alterada com sucesso!');
+                    // Reload the page to ensure all data is fresh
+                    router.reload();
+                },
             },
-        });
+        );
     };
 
     const handleCreateHouse: FormEventHandler = (e) => {
@@ -63,7 +68,7 @@ export default function ManageHousesForm({
         router.post(route('house.store'), createData, {
             preserveScroll: true,
             onSuccess: () => {
-                message.info('Casa criada com sucesso!');
+                message.success('Casa criada com sucesso!');
                 setIsCreateModalOpen(false);
                 setCreateData({
                     name: '',
@@ -89,7 +94,7 @@ export default function ManageHousesForm({
         router.post(route('house.join'), joinData, {
             preserveScroll: true,
             onSuccess: () => {
-                message.info('Você entrou na casa com sucesso!');
+                message.success('Você entrou na casa com sucesso!');
                 setIsJoinModalOpen(false);
                 setJoinData({
                     code: '',
@@ -108,7 +113,7 @@ export default function ManageHousesForm({
     const items = [
         {
             key: '1',
-            label: `Suas Casas (${houses.length})`,
+            label: `Suas casas (${houses.length})`,
             children: (
                 <div className="space-y-4">
                     {houses.length === 0 ? (
@@ -174,7 +179,7 @@ export default function ManageHousesForm({
     return (
         <section className={className}>
             <header>
-                <h2 className="text-lg font-medium text-gray-900">
+                <h2 className="text-xl font-semibold text-slate-900">
                     Gerenciar Casas
                 </h2>
 
@@ -191,12 +196,10 @@ export default function ManageHousesForm({
                         type="primary"
                         onClick={() => setIsCreateModalOpen(true)}
                     >
-                        Criar Nova Casa
+                        Criar nova casa
                     </Button>
-                    <Button
-                        onClick={() => setIsJoinModalOpen(true)}
-                    >
-                        Entrar em Casa
+                    <Button onClick={() => setIsJoinModalOpen(true)}>
+                        Entrar em uma casa
                     </Button>
                 </Space>
             </div>

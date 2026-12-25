@@ -24,7 +24,7 @@ export default function WeeklySummaryForm({
                 onFinish: () => setSaving(false),
                 onSuccess: (page) => {
                     const flash = (page.props as unknown as PageProps).flash;
-                    message.info(flash?.success ?? 'Preferência salva.');
+                    message.success(flash?.success ?? 'Preferência salva.');
                 },
                 onError: () =>
                     message.error('Não foi possível salvar a preferência.'),
@@ -34,7 +34,7 @@ export default function WeeklySummaryForm({
     return (
         <section className={className}>
             <header>
-                <h2 className="text-lg font-medium text-gray-900">
+                <h2 className="text-xl font-semibold text-slate-900">
                     Resumo semanal por e-mail
                 </h2>
                 <p className="mt-1 text-sm text-gray-600">

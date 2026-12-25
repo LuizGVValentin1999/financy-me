@@ -91,4 +91,9 @@ class House extends Model
     {
         return $this->hasMany(BankTransaction::class);
     }
+
+    public function investments(): HasMany
+    {
+        return $this->hasMany(Investment::class);
+    }
 }

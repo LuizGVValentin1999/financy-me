@@ -62,10 +62,8 @@ export default function CategoryFormFields({
                     <LabeledInputField
                         id={id('monthly_budget')}
                         label="Orçamento mensal (opcional)"
-                        type="number"
-                        min="0.01"
-                        step="0.01"
-                        placeholder="Ex.: 1000"
+                        type="money"
+                        placeholder="Ex.: R$ 1.000,00"
                         value={data.monthly_budget}
                         onChange={(value) =>
                             onFieldChange('monthly_budget', value)

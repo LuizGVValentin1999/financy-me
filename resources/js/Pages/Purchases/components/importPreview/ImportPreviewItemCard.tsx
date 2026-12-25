@@ -73,7 +73,8 @@ export default function ImportPreviewItemCard({
                         </p>
                         {item.suggested_product_id && (
                             <span className="rounded-full bg-[#eef7f7] px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-700">
-                                Sugestao {Math.round(item.suggestion_score ?? 0)}%
+                                Sugestao{' '}
+                                {Math.round(item.suggestion_score ?? 0)}%
                             </span>
                         )}
                         {item.is_discount && (
@@ -91,15 +92,17 @@ export default function ImportPreviewItemCard({
                                 Produto existente
                             </span>
                         )}
-                        {isIncluded && !hasExistingProduct && !item.is_discount && (
-                            <span className="rounded-full bg-[#eef7f7] px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-700">
-                                Novo produto
-                            </span>
-                        )}
+                        {isIncluded &&
+                            !hasExistingProduct &&
+                            !item.is_discount && (
+                                <span className="rounded-full bg-[#eef7f7] px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-700">
+                                    Novo produto
+                                </span>
+                            )}
                     </div>
                     <p className="mt-1 text-sm text-slate-500">
-                        Nota: {formatQuantity(item.quantity)} {item.unit}{' '}
-                        • {formatCurrency(item.unit_price)} cada
+                        Nota: {formatQuantity(item.quantity)} {item.unit} •{' '}
+                        {formatCurrency(item.unit_price)} cada
                         {item.code ? ` • código ${item.code}` : ''}
                     </p>
                     {item.suggested_product_id && (
@@ -143,7 +146,9 @@ export default function ImportPreviewItemCard({
                     className="px-4 py-2 text-xs"
                     onClick={() => onUpdateItem(index, 'include', !isIncluded)}
                 >
-                    {isIncluded ? 'Remover do lançamento' : 'Reincluir no lançamento'}
+                    {isIncluded
+                        ? 'Remover do lançamento'
+                        : 'Reincluir no lançamento'}
                 </SecondaryButton>
             </div>
 
@@ -194,7 +199,9 @@ export default function ImportPreviewItemCard({
                                     className="mt-2 block w-full rounded-2xl border border-slate-200 bg-white px-4 py-3"
                                 />
                                 <InputError
-                                    message={errors[`items.${index}.product_name`]}
+                                    message={
+                                        errors[`items.${index}.product_name`]
+                                    }
                                     className="mt-2"
                                 />
                             </div>
@@ -208,7 +215,11 @@ export default function ImportPreviewItemCard({
                                     id={`items.${index}.category_id`}
                                     value={itemState.category_id || undefined}
                                     onChange={(value) =>
-                                        onUpdateItem(index, 'category_id', value ?? '')
+                                        onUpdateItem(
+                                            index,
+                                            'category_id',
+                                            value ?? '',
+                                        )
                                     }
                                     className="mt-2 w-full"
                                     size="large"
@@ -230,11 +241,16 @@ export default function ImportPreviewItemCard({
                         <input
                             id={`items.${index}.quantity`}
                             type="number"
+                            inputMode="decimal"
                             min={item.is_discount ? '0' : '0.001'}
                             step="0.001"
                             value={itemState.quantity}
                             onChange={(event) =>
-                                onUpdateItem(index, 'quantity', event.target.value)
+                                onUpdateItem(
+                                    index,
+                                    'quantity',
+                                    event.target.value,
+                                )
                             }
                             className="mt-2 block w-full rounded-2xl border border-slate-200 bg-white px-4 py-3"
                         />
@@ -252,7 +268,9 @@ export default function ImportPreviewItemCard({
                         <Select
                             id={`items.${index}.unit`}
                             value={itemState.unit}
-                            onChange={(value) => onUpdateItem(index, 'unit', value)}
+                            onChange={(value) =>
+                                onUpdateItem(index, 'unit', value)
+                            }
                             className="mt-2 w-full"
                             size="large"
                             options={importUnits}

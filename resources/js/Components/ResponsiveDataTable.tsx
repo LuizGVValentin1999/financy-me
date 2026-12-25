@@ -1,5 +1,5 @@
-import { Grid, Input, Pagination, Table } from 'antd';
 import type { TableProps } from 'antd';
+import { Grid, Input, Pagination, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { Key, ReactNode, useEffect, useMemo, useState } from 'react';
 
@@ -31,18 +31,24 @@ interface ResponsiveDataTableProps<T extends object> {
     searchFields?: string[];
     searchMatcher?: (record: T, searchTerm: string) => boolean;
     mobileRenderCard: (record: T, meta: MobileRenderMeta<T>) => ReactNode;
+    /** Agrupa os cartões do celular (ex.: por dia). Devolve a chave do grupo. */
+    mobileGroupBy?: (record: T) => string;
+    /** Cabeçalho do grupo; recebe todos os registros filtrados daquele grupo. */
+    mobileGroupHeader?: (groupKey: string, records: T[]) => ReactNode;
 }
 
 const getFieldValue = (record: unknown, fieldPath: string) => {
-    return fieldPath
-        .split('.')
-        .reduce<unknown>((current, segment) => {
-            if (current && typeof current === 'object' && segment in (current as Record<string, unknown>)) {
-                return (current as Record<string, unknown>)[segment];
-            }
+    return fieldPath.split('.').reduce<unknown>((current, segment) => {
+        if (
+            current &&
+            typeof current === 'object' &&
+            segment in (current as Record<string, unknown>)
+        ) {
+            return (current as Record<string, unknown>)[segment];
+        }
 
-            return undefined;
-        }, record);
+        return undefined;
+    }, record);
 };
 
 export default function ResponsiveDataTable<T extends object>({
@@ -63,6 +69,8 @@ export default function ResponsiveDataTable<T extends object>({
     searchFields,
     searchMatcher,
     mobileRenderCard,
+    mobileGroupBy,
+    mobileGroupHeader,
 }: ResponsiveDataTableProps<T>) {
     const screens = Grid.useBreakpoint();
     const isMobile = !screens.md;
@@ -72,7 +80,9 @@ export default function ResponsiveDataTable<T extends object>({
     const selectedKeys = rowSelection?.selectedRowKeys ?? [];
     const resolvedMobilePageSize =
         mobilePageSize ??
-        (pagination && typeof pagination === 'object' && 'pageSize' in pagination
+        (pagination &&
+        typeof pagination === 'object' &&
+        'pageSize' in pagination
             ? Number(pagination.pageSize ?? 10)
             : 10);
 
@@ -84,20 +94,32 @@ export default function ResponsiveDataTable<T extends object>({
         }
 
         if (searchMatcher) {
-            return dataSource.filter((record) => searchMatcher(record, normalizedSearchTerm));
+            return dataSource.filter((record) =>
+                searchMatcher(record, normalizedSearchTerm),
+            );
         }
 
         return dataSource.filter((record) => {
             if (searchFields && searchFields.length > 0) {
                 return searchFields.some((fieldPath) => {
                     const fieldValue = getFieldValue(record, fieldPath);
-                    return String(fieldValue ?? '').toLowerCase().includes(normalizedSearchTerm);
+                    return String(fieldValue ?? '')
+                        .toLowerCase()
+                        .includes(normalizedSearchTerm);
                 });
             }
 
-            return JSON.stringify(record).toLowerCase().includes(normalizedSearchTerm);
+            return JSON.stringify(record)
+                .toLowerCase()
+                .includes(normalizedSearchTerm);
         });
-    }, [dataSource, normalizedSearchTerm, searchEnabled, searchFields, searchMatcher]);
+    }, [
+        dataSource,
+        normalizedSearchTerm,
+        searchEnabled,
+        searchFields,
+        searchMatcher,
+    ]);
 
     useEffect(() => {
         setMobilePage(1);
@@ -119,11 +141,14 @@ export default function ResponsiveDataTable<T extends object>({
 
     const paginatedMobileRecords = useMemo(() => {
         if (pagination === false) {
-            return dataSource;
+            return filteredDataSource;
         }
 
         const startIndex = (mobilePage - 1) * resolvedMobilePageSize;
-        return filteredDataSource.slice(startIndex, startIndex + resolvedMobilePageSize);
+        return filteredDataSource.slice(
+            startIndex,
+            startIndex + resolvedMobilePageSize,
+        );
     }, [filteredDataSource, mobilePage, pagination, resolvedMobilePageSize]);
 
     const searchInput = searchEnabled ? (
@@ -133,7 +158,7 @@ export default function ResponsiveDataTable<T extends object>({
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder={searchPlaceholder}
                 allowClear
-                size="large"
+                size={isMobile ? 'middle' : 'large'}
                 className={isMobile ? 'w-full' : 'w-full max-w-md'}
             />
         </div>
@@ -144,19 +169,19 @@ export default function ResponsiveDataTable<T extends object>({
             <div className="space-y-3">
                 {searchInput}
                 <div className="purchase-ant-table">
-                <Table<T>
-                    rowKey={rowKey}
-                    columns={columns}
-                    dataSource={filteredDataSource}
-                    rowSelection={rowSelection}
-                    pagination={pagination}
-                    expandable={expandable}
-                    size={size}
-                    scroll={scroll}
-                    rowClassName={rowClassName}
-                    onRow={onRow}
-                    locale={locale}
-                />
+                    <Table<T>
+                        rowKey={rowKey}
+                        columns={columns}
+                        dataSource={filteredDataSource}
+                        rowSelection={rowSelection}
+                        pagination={pagination}
+                        expandable={expandable}
+                        size={size}
+                        scroll={scroll}
+                        rowClassName={rowClassName}
+                        onRow={onRow}
+                        locale={locale}
+                    />
                 </div>
             </div>
         );
@@ -168,16 +193,41 @@ export default function ResponsiveDataTable<T extends object>({
 
             {paginatedMobileRecords.length > 0 ? (
                 <div className="space-y-3">
-                    {paginatedMobileRecords.map((record) => {
+                    {paginatedMobileRecords.map((record, index) => {
                         const key = getRecordKey(record);
+                        const groupKey = mobileGroupBy?.(record);
+                        const startsGroup =
+                            groupKey !== undefined &&
+                            (index === 0 ||
+                                mobileGroupBy?.(
+                                    paginatedMobileRecords[index - 1],
+                                ) !== groupKey);
+                        const groupHeader = startsGroup ? (
+                            <div
+                                key={`group-${groupKey}`}
+                                className="flex items-baseline justify-between gap-3 px-1 pt-2 first:pt-0"
+                            >
+                                {mobileGroupHeader
+                                    ? mobileGroupHeader(
+                                          groupKey,
+                                          filteredDataSource.filter(
+                                              (item) =>
+                                                  mobileGroupBy?.(item) ===
+                                                  groupKey,
+                                          ),
+                                      )
+                                    : groupKey}
+                            </div>
+                        ) : null;
                         const isSelected = selectedKeys.some(
-                            (selectedKey) => String(selectedKey) === String(key),
+                            (selectedKey) =>
+                                String(selectedKey) === String(key),
                         );
                         const selectionDisabled = Boolean(
                             rowSelection?.getCheckboxProps?.(record).disabled,
                         );
 
-                        return mobileRenderCard(record, {
+                        const card = mobileRenderCard(record, {
                             key,
                             isSelected,
                             rowSelectionEnabled: Boolean(rowSelection),
@@ -190,24 +240,33 @@ export default function ResponsiveDataTable<T extends object>({
                                 const nextKeys = checked
                                     ? Array.from(
                                           new Map(
-                                              [...selectedKeys, key].map((item) => [
-                                                  String(item),
-                                                  item,
-                                              ]),
+                                              [...selectedKeys, key].map(
+                                                  (item) => [
+                                                      String(item),
+                                                      item,
+                                                  ],
+                                              ),
                                           ).values(),
                                       )
                                     : selectedKeys.filter(
                                           (selectedKey) =>
-                                              String(selectedKey) !== String(key),
+                                              String(selectedKey) !==
+                                              String(key),
                                       );
 
-                                rowSelection.onChange?.(nextKeys, selectedRowsByKeys(nextKeys), {
-                                    type: 'single',
-                                });
+                                rowSelection.onChange?.(
+                                    nextKeys,
+                                    selectedRowsByKeys(nextKeys),
+                                    {
+                                        type: 'single',
+                                    },
+                                );
                             },
                             selectedKeys,
                             dataSource,
                         });
+
+                        return groupHeader ? [groupHeader, card] : card;
                     })}
                 </div>
             ) : (
@@ -218,7 +277,8 @@ export default function ResponsiveDataTable<T extends object>({
                 </div>
             )}
 
-            {pagination !== false && filteredDataSource.length > resolvedMobilePageSize ? (
+            {pagination !== false &&
+            filteredDataSource.length > resolvedMobilePageSize ? (
                 <div className="flex justify-center pt-2">
                     <Pagination
                         current={mobilePage}

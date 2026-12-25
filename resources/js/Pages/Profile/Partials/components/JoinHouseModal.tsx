@@ -31,7 +31,7 @@ export default function JoinHouseModal({
             onSubmit={onSubmit}
             processing={isLoading}
             sectionLabel="Casas"
-            title="Entrar em Casa"
+            title="Entrar em uma casa"
             description="Informe o código e a senha da casa para solicitar entrada."
             saveLabel="Entrar"
             maxWidth="xl"
@@ -50,7 +50,9 @@ export default function JoinHouseModal({
                     placeholder="Ex: praia-2024"
                     error={errors.code}
                 />
-                <p className="mt-1 text-xs text-slate-500">Peça o código da casa ao administrador.</p>
+                <p className="mt-1 text-xs text-slate-500">
+                    Peça o código da casa ao administrador.
+                </p>
             </div>
 
             <LabeledInputField

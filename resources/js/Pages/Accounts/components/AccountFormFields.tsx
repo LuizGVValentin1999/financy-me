@@ -50,12 +50,14 @@ export default function AccountFormFields({
             <div className="grid gap-4 sm:grid-cols-2">
                 <LabeledInputField
                     id={id('initial_balance')}
-                    label="Saldo Inicial"
+                    label="Saldo inicial"
                     type="number"
                     min="0"
                     step="0.01"
                     value={data.initial_balance}
-                    onChange={(value) => onFieldChange('initial_balance', value)}
+                    onChange={(value) =>
+                        onFieldChange('initial_balance', value)
+                    }
                     error={errors.initial_balance}
                 />
 
@@ -64,7 +66,9 @@ export default function AccountFormFields({
                     label="Data do Saldo"
                     type="date"
                     value={data.initial_balance_date}
-                    onChange={(value) => onFieldChange('initial_balance_date', value)}
+                    onChange={(value) =>
+                        onFieldChange('initial_balance_date', value)
+                    }
                     error={errors.initial_balance_date}
                 />
             </div>

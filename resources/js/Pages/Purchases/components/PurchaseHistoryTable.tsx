@@ -1,5 +1,4 @@
 import DangerButton from '@/Components/DangerButton';
-import ResponsiveDataTable from '@/Components/ResponsiveDataTable';
 import {
     ResponsiveCard,
     ResponsiveCardField,
@@ -8,21 +7,29 @@ import {
     ResponsiveCardPill,
     ResponsiveCardPills,
 } from '@/Components/responsive-table/ResponsiveCard';
+import ResponsiveDataTable from '@/Components/ResponsiveDataTable';
 import SectionCard from '@/Components/SectionCard';
 import TableTextFilterDropdown from '@/Components/TableTextFilterDropdown';
 import { useAntdApp } from '@/hooks/useAntdApp';
-import { todayDateInputValue } from '@/lib/date';
+import { relativeDayLabel, todayDateInputValue } from '@/lib/date';
 import { formatCurrency, formatDate, formatQuantity } from '@/lib/format';
-import type { PurchaseEntryRow, PurchasesPageProps } from '@/Pages/Purchases/types';
+import type {
+    PurchaseEntryRow,
+    PurchasesPageProps,
+} from '@/Pages/Purchases/types';
 import { router, useForm } from '@inertiajs/react';
 import { Button, Checkbox, DatePicker, Grid, Select, Space, Tag } from 'antd';
 import type { ColumnsType, FilterDropdownProps } from 'antd/es/table/interface';
 import dayjs from 'dayjs';
 import { FormEvent, Key, useState } from 'react';
+import PurchaseFormModal from './PurchaseFormModal';
 import { buildPurchaseHistoryDataSource } from './purchaseHistory/buildDataSource';
 import GroupingToolbar from './purchaseHistory/GroupingToolbar';
-import type { PurchaseGroupBy, PurchaseGroupRecord, PurchaseTableRecord } from './purchaseHistory/types';
-import PurchaseFormModal from './PurchaseFormModal';
+import type {
+    PurchaseGroupBy,
+    PurchaseGroupRecord,
+    PurchaseTableRecord,
+} from './purchaseHistory/types';
 
 export default function PurchaseHistoryTable({
     entries,
@@ -39,7 +46,9 @@ export default function PurchaseHistoryTable({
     const isMobile = !screens.md;
     const [groupBy, setGroupBy] = useState<PurchaseGroupBy>('none');
     const [selectedRowKeys, setSelectedRowKeys] = useState<Key[]>([]);
-    const [editingEntry, setEditingEntry] = useState<PurchaseEntryRow | null>(null);
+    const [editingEntry, setEditingEntry] = useState<PurchaseEntryRow | null>(
+        null,
+    );
     const { message, modal } = useAntdApp();
     const {
         data: editData,
@@ -91,7 +100,7 @@ export default function PurchaseHistoryTable({
         patch(route('purchases.update', editingEntry.id), {
             preserveScroll: true,
             onSuccess: () => {
-                message.info('Compra atualizada com sucesso!');
+                message.success('Compra atualizada com sucesso!');
                 closeEditModal();
             },
             onError: () => message.error('Erro ao atualizar compra'),
@@ -112,7 +121,7 @@ export default function PurchaseHistoryTable({
                 router.delete(route('purchases.destroy', editingEntry.id), {
                     preserveScroll: true,
                     onSuccess: () => {
-                        message.info('Compra excluída com sucesso!');
+                        message.success('Compra excluída com sucesso!');
                         closeEditModal();
                     },
                     onError: () => message.error('Erro ao excluir compra'),
@@ -143,7 +152,9 @@ export default function PurchaseHistoryTable({
                     },
                     preserveScroll: true,
                     onSuccess: () => {
-                        message.info(`${selectedRowKeys.length} compras excluídas com sucesso!`);
+                        message.success(
+                            `${selectedRowKeys.length} compras excluídas com sucesso!`,
+                        );
                         setSelectedRowKeys([]);
                     },
                     onError: () => message.error('Erro ao excluir compras'),
@@ -172,32 +183,50 @@ export default function PurchaseHistoryTable({
         ),
         onFilter: (value: Key | boolean, record: PurchaseTableRecord) => {
             if (record.isGroup) return false;
-            const current = String((record as PurchaseEntryRow)[dataIndex] ?? '').toLowerCase();
+            const current = String(
+                (record as PurchaseEntryRow)[dataIndex] ?? '',
+            ).toLowerCase();
             return current.includes(String(value).toLowerCase());
         },
     });
 
-    const dataSource: PurchaseTableRecord[] = buildPurchaseHistoryDataSource(entries, groupBy);
+    const dataSource: PurchaseTableRecord[] = buildPurchaseHistoryDataSource(
+        entries,
+        groupBy,
+    );
 
     const sourceLabel = (source: string) =>
-        source === 'invoice' ? 'Nota fiscal' : source === 'manual' ? 'Manual' : '--';
+        source === 'invoice'
+            ? 'Nota fiscal'
+            : source === 'manual'
+              ? 'Manual'
+              : '--';
 
     const columns: ColumnsType<PurchaseTableRecord> = [
         {
             title: 'Produto',
             dataIndex: 'product',
             key: 'product',
-            sorter: (a, b) => String(a.product ?? '').localeCompare(String(b.product ?? '')),
+            sorter: (a, b) =>
+                String(a.product ?? '').localeCompare(String(b.product ?? '')),
             render: (_: unknown, record) =>
                 record.isGroup ? (
                     <div>
-                        <p className="font-semibold text-slate-900">{record.groupLabel}</p>
-                        <p className="mt-1 text-slate-500">{record.children.length} registros neste grupo</p>
+                        <p className="font-semibold text-slate-900">
+                            {record.groupLabel}
+                        </p>
+                        <p className="mt-1 text-slate-500">
+                            {record.children.length} registros neste grupo
+                        </p>
                     </div>
                 ) : (
                     <div>
-                        <p className="font-semibold text-slate-900">{record.product ?? 'Produto removido'}</p>
-                        <p className="mt-1 text-slate-500">{record.unit ?? 'un'}</p>
+                        <p className="font-semibold text-slate-900">
+                            {record.product ?? 'Produto removido'}
+                        </p>
+                        <p className="mt-1 text-slate-500">
+                            {record.unit ?? 'un'}
+                        </p>
                     </div>
                 ),
             ...getTextFilter('product', 'Filtrar por produto'),
@@ -206,10 +235,20 @@ export default function PurchaseHistoryTable({
             title: 'Data',
             dataIndex: 'purchased_at',
             key: 'purchased_at',
-            sorter: (a, b) => String(a.purchased_at ?? '').localeCompare(String(b.purchased_at ?? '')),
+            sorter: (a, b) =>
+                String(a.purchased_at ?? '').localeCompare(
+                    String(b.purchased_at ?? ''),
+                ),
             render: (_: unknown, record) =>
-                record.isGroup && groupBy !== 'date' ? '--' : formatDate(record.purchased_at),
-            filterDropdown: ({ selectedKeys, setSelectedKeys, confirm, clearFilters }: FilterDropdownProps) => (
+                record.isGroup && groupBy !== 'date'
+                    ? '--'
+                    : formatDate(record.purchased_at),
+            filterDropdown: ({
+                selectedKeys,
+                setSelectedKeys,
+                confirm,
+                clearFilters,
+            }: FilterDropdownProps) => (
                 <div className="w-56 p-3">
                     <DatePicker
                         value={
@@ -220,12 +259,18 @@ export default function PurchaseHistoryTable({
                         format="DD/MM/YYYY"
                         size="large"
                         onChange={(date) =>
-                            setSelectedKeys(date ? [date.format('YYYY-MM-DD')] : [])
+                            setSelectedKeys(
+                                date ? [date.format('YYYY-MM-DD')] : [],
+                            )
                         }
                         className="w-full"
                     />
                     <Space className="mt-3">
-                        <Button type="primary" size="small" onClick={() => confirm()}>
+                        <Button
+                            type="primary"
+                            size="small"
+                            onClick={() => confirm()}
+                        >
                             Aplicar
                         </Button>
                         <Button
@@ -240,7 +285,8 @@ export default function PurchaseHistoryTable({
                     </Space>
                 </div>
             ),
-            onFilter: (value: Key | boolean, record) => String(record.purchased_at ?? '') === String(value),
+            onFilter: (value: Key | boolean, record) =>
+                String(record.purchased_at ?? '') === String(value),
         },
         {
             title: 'Origem',
@@ -261,14 +307,21 @@ export default function PurchaseHistoryTable({
                                 : '--'}
                     </Tag>
                 ),
-            filterDropdown: ({ selectedKeys, setSelectedKeys, confirm, clearFilters }: FilterDropdownProps) => (
+            filterDropdown: ({
+                selectedKeys,
+                setSelectedKeys,
+                confirm,
+                clearFilters,
+            }: FilterDropdownProps) => (
                 <div className="w-56 p-3">
                     <Select
                         value={String(selectedKeys[0] ?? '') || undefined}
                         placeholder="Filtrar origem"
                         className="w-full"
                         size="middle"
-                        onChange={(value: string | undefined) => setSelectedKeys(value ? [value] : [])}
+                        onChange={(value: string | undefined) =>
+                            setSelectedKeys(value ? [value] : [])
+                        }
                         options={sources.map((source) => ({
                             value: source.value,
                             label: source.label,
@@ -276,7 +329,11 @@ export default function PurchaseHistoryTable({
                         allowClear
                     />
                     <Space className="mt-3">
-                        <Button type="primary" size="small" onClick={() => confirm()}>
+                        <Button
+                            type="primary"
+                            size="small"
+                            onClick={() => confirm()}
+                        >
                             Aplicar
                         </Button>
                         <Button
@@ -297,9 +354,14 @@ export default function PurchaseHistoryTable({
             title: 'Nota',
             dataIndex: 'invoice_reference',
             key: 'invoice_reference',
-            sorter: (a, b) => String(a.invoice_reference ?? '').localeCompare(String(b.invoice_reference ?? '')),
+            sorter: (a, b) =>
+                String(a.invoice_reference ?? '').localeCompare(
+                    String(b.invoice_reference ?? ''),
+                ),
             render: (_: unknown, record) =>
-                record.isGroup && groupBy !== 'invoice_reference' ? '--' : record.invoice_reference || '--',
+                record.isGroup && groupBy !== 'invoice_reference'
+                    ? '--'
+                    : record.invoice_reference || '--',
             ...getTextFilter('invoice_reference', 'Filtrar por referência'),
         },
         {
@@ -309,7 +371,9 @@ export default function PurchaseHistoryTable({
             align: 'right',
             sorter: (a, b) => a.quantity - b.quantity,
             render: (_: unknown, record) =>
-                record.isGroup ? formatQuantity(record.quantity) : `${formatQuantity(record.quantity)} ${record.unit ?? 'un'}`,
+                record.isGroup
+                    ? formatQuantity(record.quantity)
+                    : `${formatQuantity(record.quantity)} ${record.unit ?? 'un'}`,
         },
         {
             title: 'Unitário',
@@ -317,7 +381,8 @@ export default function PurchaseHistoryTable({
             key: 'unit_price',
             align: 'right',
             sorter: (a, b) => a.unit_price - b.unit_price,
-            render: (_: unknown, record) => (record.isGroup ? '--' : formatCurrency(record.unit_price)),
+            render: (_: unknown, record) =>
+                record.isGroup ? '--' : formatCurrency(record.unit_price),
         },
         {
             title: 'Total',
@@ -326,7 +391,9 @@ export default function PurchaseHistoryTable({
             align: 'right',
             sorter: (a, b) => a.total_amount - b.total_amount,
             render: (_: unknown, record) => (
-                <span className="font-semibold text-slate-900">{formatCurrency(record.total_amount)}</span>
+                <span className="font-semibold text-slate-900">
+                    {formatCurrency(record.total_amount)}
+                </span>
             ),
         },
         {
@@ -354,7 +421,7 @@ export default function PurchaseHistoryTable({
     return (
         <SectionCard
             title="Tabela de compras"
-            description="Clique em um registro para editar. Use os checkboxes para selecionar e excluir em lote."
+            description="Abra uma compra para editar. Marque várias para excluir de uma vez."
             className={isMobile ? 'p-4' : ''}
             actions={
                 selectedRowKeys.length > 0 ? (
@@ -379,7 +446,9 @@ export default function PurchaseHistoryTable({
                 searchMatcher={(record, searchTerm) => {
                     if (record.isGroup) {
                         const groupRecord = record as PurchaseGroupRecord;
-                        return groupRecord.groupLabel.toLowerCase().includes(searchTerm);
+                        return groupRecord.groupLabel
+                            .toLowerCase()
+                            .includes(searchTerm);
                     }
 
                     const entryRecord = record as PurchaseEntryRow;
@@ -409,12 +478,19 @@ export default function PurchaseHistoryTable({
                     pageSize: 12,
                     showSizeChanger: true,
                     pageSizeOptions: [12, 24, 48],
-                    showTotal: (total, range) => `${range[0]}-${range[1]} de ${total} compras`,
+                    showTotal: (total, range) =>
+                        `${range[0]}-${range[1]} de ${total} compras`,
                 }}
-                expandable={groupBy === 'none' ? undefined : { defaultExpandAllRows: false }}
+                expandable={
+                    groupBy === 'none'
+                        ? undefined
+                        : { defaultExpandAllRows: false }
+                }
                 size="middle"
                 scroll={{ x: 1200 }}
-                rowClassName={(record) => (record.isGroup ? '' : 'cursor-pointer')}
+                rowClassName={(record) =>
+                    record.isGroup ? '' : 'cursor-pointer'
+                }
                 onRow={(record) => ({
                     onClick: (event) => {
                         if (record.isGroup) {
@@ -434,7 +510,34 @@ export default function PurchaseHistoryTable({
                         openEditModal(record);
                     },
                 })}
-                mobilePageSize={6}
+                mobilePageSize={12}
+                mobileGroupBy={
+                    groupBy === 'none'
+                        ? (record) =>
+                              (record as PurchaseEntryRow).purchased_at?.slice(
+                                  0,
+                                  10,
+                              ) ?? ''
+                        : undefined
+                }
+                mobileGroupHeader={(day, records) => (
+                    <>
+                        <span className="text-sm font-semibold text-slate-700">
+                            {relativeDayLabel(day || null)}
+                        </span>
+                        <span className="text-sm font-semibold text-slate-600">
+                            {formatCurrency(
+                                records.reduce(
+                                    (sum, item) =>
+                                        sum +
+                                        ((item as PurchaseEntryRow)
+                                            .total_amount ?? 0),
+                                    0,
+                                ),
+                            )}
+                        </span>
+                    </>
+                )}
                 mobileRenderCard={(record, mobileMeta) => {
                     if (record.isGroup) {
                         const groupRecord = record as PurchaseGroupRecord;
@@ -455,7 +558,9 @@ export default function PurchaseHistoryTable({
                                                     Total
                                                 </p>
                                                 <p className="mt-1 text-sm font-semibold">
-                                                    {formatCurrency(groupRecord.total_amount)}
+                                                    {formatCurrency(
+                                                        groupRecord.total_amount,
+                                                    )}
                                                 </p>
                                             </div>
                                         }
@@ -463,24 +568,30 @@ export default function PurchaseHistoryTable({
 
                                     <ResponsiveCardPills>
                                         <ResponsiveCardPill tone="muted">
-                                            {groupRecord.children.length} registros
+                                            {groupRecord.children.length}{' '}
+                                            registros
                                         </ResponsiveCardPill>
                                         <ResponsiveCardPill tone="muted">
-                                            {formatQuantity(groupRecord.quantity)}
+                                            {formatQuantity(
+                                                groupRecord.quantity,
+                                            )}
                                         </ResponsiveCardPill>
                                     </ResponsiveCardPills>
                                 </div>
 
                                 <div className="space-y-3 p-3">
                                     {groupRecord.children.map((childRecord) => {
-                                        const entry = childRecord as PurchaseEntryRow & {
-                                            key: string;
-                                        };
+                                        const entry =
+                                            childRecord as PurchaseEntryRow & {
+                                                key: string;
+                                            };
 
-                                        const childSelected = mobileMeta.selectedKeys.some(
-                                            (selectedKey) =>
-                                                String(selectedKey) === String(entry.id),
-                                        );
+                                        const childSelected =
+                                            mobileMeta.selectedKeys.some(
+                                                (selectedKey) =>
+                                                    String(selectedKey) ===
+                                                    String(entry.id),
+                                            );
 
                                         return (
                                             <ResponsiveCard
@@ -491,46 +602,72 @@ export default function PurchaseHistoryTable({
                                                     <Checkbox
                                                         checked={childSelected}
                                                         onChange={(event) =>
-                                                            setSelectedRowKeys((current) => {
-                                                                const nextKeys = event.target.checked
-                                                                    ? Array.from(
-                                                                          new Map(
-                                                                              [
-                                                                                  ...current,
-                                                                                  entry.id,
-                                                                              ].map((item) => [
-                                                                                  String(item),
-                                                                                  item,
-                                                                              ]),
-                                                                          ).values(),
-                                                                      )
-                                                                    : current.filter(
-                                                                          (key) =>
-                                                                              String(key) !==
-                                                                              String(entry.id),
-                                                                      );
+                                                            setSelectedRowKeys(
+                                                                (current) => {
+                                                                    const nextKeys =
+                                                                        event
+                                                                            .target
+                                                                            .checked
+                                                                            ? Array.from(
+                                                                                  new Map(
+                                                                                      [
+                                                                                          ...current,
+                                                                                          entry.id,
+                                                                                      ].map(
+                                                                                          (
+                                                                                              item,
+                                                                                          ) => [
+                                                                                              String(
+                                                                                                  item,
+                                                                                              ),
+                                                                                              item,
+                                                                                          ],
+                                                                                      ),
+                                                                                  ).values(),
+                                                                              )
+                                                                            : current.filter(
+                                                                                  (
+                                                                                      key,
+                                                                                  ) =>
+                                                                                      String(
+                                                                                          key,
+                                                                                      ) !==
+                                                                                      String(
+                                                                                          entry.id,
+                                                                                      ),
+                                                                              );
 
-                                                                return nextKeys;
-                                                            })
+                                                                    return nextKeys;
+                                                                },
+                                                            )
                                                         }
                                                     />
 
                                                     <button
                                                         type="button"
                                                         className="min-w-0 flex-1 text-left"
-                                                        onClick={() => openEditModal(entry)}
+                                                        onClick={() =>
+                                                            openEditModal(entry)
+                                                        }
                                                     >
                                                         <ResponsiveCardHeader
-                                                            title={entry.product ?? 'Produto removido'}
+                                                            title={
+                                                                entry.product ??
+                                                                'Produto removido'
+                                                            }
                                                             subtitle={`${formatDate(entry.purchased_at)} • ${sourceLabel(entry.source)}`}
                                                             trailing={
                                                                 <span className="rounded-full bg-[#f3ede3] px-3 py-1 text-sm font-semibold text-slate-900">
-                                                                    {formatCurrency(entry.total_amount)}
+                                                                    {formatCurrency(
+                                                                        entry.total_amount,
+                                                                    )}
                                                                 </span>
                                                             }
                                                         />
 
-                                                        <ResponsiveCardFields columns={2}>
+                                                        <ResponsiveCardFields
+                                                            columns={2}
+                                                        >
                                                             <ResponsiveCardField
                                                                 value={`${formatQuantity(entry.quantity)} ${entry.unit ?? 'un'}`}
                                                             />
@@ -549,10 +686,14 @@ export default function PurchaseHistoryTable({
                                                                 value={`Nota: ${entry.invoice_reference || '--'}`}
                                                                 colSpan={2}
                                                             />
-                                                            <ResponsiveCardField
-                                                                value={entry.notes || 'Sem observações.'}
-                                                                colSpan={2}
-                                                            />
+                                                            {entry.notes ? (
+                                                                <ResponsiveCardField
+                                                                    value={
+                                                                        entry.notes
+                                                                    }
+                                                                    colSpan={2}
+                                                                />
+                                                            ) : null}
                                                         </ResponsiveCardFields>
                                                     </button>
                                                 </div>
@@ -567,14 +708,14 @@ export default function PurchaseHistoryTable({
                     const entry = record as PurchaseEntryRow & { key: string };
 
                     return (
-                        <ResponsiveCard
-                            key={entry.key}
-                        >
+                        <ResponsiveCard key={entry.key}>
                             <div className="flex items-start gap-3">
                                 <Checkbox
                                     checked={mobileMeta.isSelected}
                                     onChange={(event) =>
-                                        mobileMeta.toggleSelected(event.target.checked)
+                                        mobileMeta.toggleSelected(
+                                            event.target.checked,
+                                        )
                                     }
                                 />
 
@@ -584,21 +725,31 @@ export default function PurchaseHistoryTable({
                                     onClick={() => openEditModal(entry)}
                                 >
                                     <ResponsiveCardHeader
-                                        title={entry.product ?? 'Produto removido'}
-                                        subtitle={`${formatDate(entry.purchased_at)} • ${sourceLabel(entry.source)}`}
+                                        title={
+                                            entry.product ?? 'Produto removido'
+                                        }
+                                        subtitle={
+                                            groupBy === 'none'
+                                                ? sourceLabel(entry.source)
+                                                : `${formatDate(entry.purchased_at)} • ${sourceLabel(entry.source)}`
+                                        }
                                         trailing={
                                             <span className="rounded-full bg-slate-900 px-3 py-1 text-sm font-semibold text-white">
-                                                {formatCurrency(entry.total_amount)}
+                                                {formatCurrency(
+                                                    entry.total_amount,
+                                                )}
                                             </span>
                                         }
                                     />
 
                                     <ResponsiveCardPills>
                                         <ResponsiveCardPill tone="warm">
-                                            {formatQuantity(entry.quantity)} {entry.unit ?? 'un'}
+                                            {formatQuantity(entry.quantity)}{' '}
+                                            {entry.unit ?? 'un'}
                                         </ResponsiveCardPill>
                                         <ResponsiveCardPill>
-                                            {formatCurrency(entry.unit_price)}/un
+                                            {formatCurrency(entry.unit_price)}
+                                            /un
                                         </ResponsiveCardPill>
                                     </ResponsiveCardPills>
 
@@ -613,12 +764,16 @@ export default function PurchaseHistoryTable({
                                         />
                                         <ResponsiveCardField
                                             label="Nota:"
-                                            value={entry.invoice_reference || '--'}
+                                            value={
+                                                entry.invoice_reference || '--'
+                                            }
                                         />
-                                        <ResponsiveCardField
-                                            label="Observações:"
-                                            value={entry.notes || 'Sem observações.'}
-                                        />
+                                        {entry.notes ? (
+                                            <ResponsiveCardField
+                                                label="Observações:"
+                                                value={entry.notes}
+                                            />
+                                        ) : null}
                                     </ResponsiveCardFields>
                                 </button>
                             </div>

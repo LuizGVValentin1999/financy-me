@@ -180,7 +180,9 @@ export default function RecurringIndex({
     const options = {
         preserveScroll: true,
         onSuccess: (page: { props: unknown }) => {
-            message.info((page.props as PageProps).flash?.success ?? 'Salvo.');
+            message.success(
+                (page.props as PageProps).flash?.success ?? 'Salvo.',
+            );
             close();
         },
         onError: () => message.error('Confira os campos.'),
@@ -214,7 +216,7 @@ export default function RecurringIndex({
             {
                 preserveScroll: true,
                 onSuccess: () =>
-                    message.info(
+                    message.success(
                         checked ? 'Conta fixa ativada.' : 'Conta fixa pausada.',
                     ),
             },
@@ -256,7 +258,7 @@ export default function RecurringIndex({
                         <p className="text-sm uppercase tracking-[0.28em] text-slate-400">
                             Contas fixas
                         </p>
-                        <h1 className="mt-2 text-4xl font-semibold text-slate-900">
+                        <h1 className="mt-2 text-[1.75rem] font-semibold leading-tight text-slate-900 sm:text-4xl">
                             O que entra e sai todo mês, previsto com
                             antecedência.
                         </h1>
@@ -274,7 +276,7 @@ export default function RecurringIndex({
             <Head title="Contas fixas" />
 
             <div className="space-y-6">
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
                     <StatCard
                         label="Saídas fixas por mês"
                         value={formatCurrency(monthlyOut)}
@@ -291,6 +293,7 @@ export default function RecurringIndex({
                         label="Assinaturas detectadas"
                         value={`${formatCurrency(subscriptionsYearly)}/ano`}
                         hint={`${subscriptions.length} cobrança(s) que se repetem todo mês no seu extrato.`}
+                        className="col-span-2 sm:col-span-1"
                     />
                 </div>
 
@@ -478,7 +481,7 @@ export default function RecurringIndex({
                     <LabeledInputField
                         id="amount"
                         label="Valor"
-                        type="number"
+                        type="money"
                         min="0.01"
                         step="0.01"
                         value={form.data.amount}

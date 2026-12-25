@@ -1,7 +1,11 @@
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import { formatCurrency } from '@/lib/format';
-import type { AccountOption, ProductOption, SourceOption } from '@/Pages/Purchases/components/purchaseForm/types';
+import type {
+    AccountOption,
+    ProductOption,
+    SourceOption,
+} from '@/Pages/Purchases/components/purchaseForm/types';
 import { DatePicker, Select } from 'antd';
 import dayjs from 'dayjs';
 
@@ -26,7 +30,8 @@ export default function PurchaseMainFields({
     onProductSearch,
     onOpenQuickProductModal,
 }: PurchaseMainFieldsProps) {
-    const totalValue = Number(formData.quantity || 0) * Number(formData.unit_price || 0);
+    const totalValue =
+        Number(formData.quantity || 0) * Number(formData.unit_price || 0);
 
     return (
         <>
@@ -36,13 +41,17 @@ export default function PurchaseMainFields({
                     id="product_id"
                     value={formData.product_id || undefined}
                     onSearch={onProductSearch}
-                    onChange={(value) => setFormData('product_id', (value ?? '') as string)}
+                    onChange={(value) =>
+                        setFormData('product_id', (value ?? '') as string)
+                    }
                     className="mt-2 w-full"
                     size="large"
                     showSearch
                     optionFilterProp="label"
                     filterOption={(input, option) =>
-                        String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                        String(option?.label ?? '')
+                            .toLowerCase()
+                            .includes(input.toLowerCase())
                     }
                     allowClear
                     placeholder="Pesquise por nome do produto"
@@ -70,7 +79,9 @@ export default function PurchaseMainFields({
                 <Select
                     id="account_id"
                     value={formData.account_id || undefined}
-                    onChange={(value) => setFormData('account_id', (value ?? '') as string)}
+                    onChange={(value) =>
+                        setFormData('account_id', (value ?? '') as string)
+                    }
                     className="mt-2 w-full"
                     size="large"
                     allowClear
@@ -89,10 +100,13 @@ export default function PurchaseMainFields({
                     <input
                         id="quantity"
                         type="number"
+                        inputMode="decimal"
                         min="0.001"
                         step="0.001"
                         value={formData.quantity}
-                        onChange={(event) => setFormData('quantity', event.target.value)}
+                        onChange={(event) =>
+                            setFormData('quantity', event.target.value)
+                        }
                         className="mt-2 block w-full rounded-2xl border border-slate-200 bg-white px-4 py-3"
                     />
                     <InputError message={errors.quantity} className="mt-2" />
@@ -103,10 +117,13 @@ export default function PurchaseMainFields({
                     <input
                         id="unit_price"
                         type="number"
+                        inputMode="decimal"
                         min="0"
                         step="0.01"
                         value={formData.unit_price}
-                        onChange={(event) => setFormData('unit_price', event.target.value)}
+                        onChange={(event) =>
+                            setFormData('unit_price', event.target.value)
+                        }
                         className="mt-2 block w-full rounded-2xl border border-slate-200 bg-white px-4 py-3"
                     />
                     <InputError message={errors.unit_price} className="mt-2" />
@@ -118,15 +135,25 @@ export default function PurchaseMainFields({
                     <InputLabel htmlFor="purchased_at" value="Data da compra" />
                     <DatePicker
                         id="purchased_at"
-                        value={formData.purchased_at ? dayjs(formData.purchased_at) : null}
+                        value={
+                            formData.purchased_at
+                                ? dayjs(formData.purchased_at)
+                                : null
+                        }
                         format="DD/MM/YYYY"
                         size="large"
                         onChange={(date) =>
-                            setFormData('purchased_at', date ? date.format('YYYY-MM-DD') : '')
+                            setFormData(
+                                'purchased_at',
+                                date ? date.format('YYYY-MM-DD') : '',
+                            )
                         }
                         className="mt-2 w-full"
                     />
-                    <InputError message={errors.purchased_at} className="mt-2" />
+                    <InputError
+                        message={errors.purchased_at}
+                        className="mt-2"
+                    />
                 </div>
 
                 <div>
@@ -147,15 +174,23 @@ export default function PurchaseMainFields({
             </div>
 
             <div>
-                <InputLabel htmlFor="invoice_reference" value="Referência da nota" />
+                <InputLabel
+                    htmlFor="invoice_reference"
+                    value="Referência da nota"
+                />
                 <input
                     id="invoice_reference"
                     type="text"
                     value={formData.invoice_reference}
-                    onChange={(event) => setFormData('invoice_reference', event.target.value)}
+                    onChange={(event) =>
+                        setFormData('invoice_reference', event.target.value)
+                    }
                     className="mt-2 block w-full rounded-2xl border border-slate-200 bg-white px-4 py-3"
                 />
-                <InputError message={errors.invoice_reference} className="mt-2" />
+                <InputError
+                    message={errors.invoice_reference}
+                    className="mt-2"
+                />
             </div>
 
             <div>
@@ -164,7 +199,9 @@ export default function PurchaseMainFields({
                     id="notes"
                     rows={5}
                     value={formData.notes}
-                    onChange={(event) => setFormData('notes', event.target.value)}
+                    onChange={(event) =>
+                        setFormData('notes', event.target.value)
+                    }
                     className="mt-2 block w-full rounded-2xl border border-slate-200 bg-white px-4 py-3"
                 />
                 <InputError message={errors.notes} className="mt-2" />

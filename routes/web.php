@@ -7,6 +7,8 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FinancialEntryController;
 use App\Http\Controllers\HouseController;
+use App\Http\Controllers\InvestmentController;
+use App\Http\Controllers\PriceController;
 use App\Http\Controllers\MonthController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -47,6 +49,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/accounts/{account}', [AccountController::class, 'destroy'])->name('accounts.destroy');
 
         Route::get('/financial', [FinancialEntryController::class, 'index'])->name('financial.index');
+        Route::get('/financial/quick-options', [FinancialEntryController::class, 'quickOptions'])->name('financial.quick-options');
         Route::post('/financial', [FinancialEntryController::class, 'store'])->name('financial.store');
         Route::patch('/financial/{financialEntry}', [FinancialEntryController::class, 'update'])->name('financial.update');
         Route::patch('/financial/{financialEntry}/pay', [FinancialEntryController::class, 'pay'])->name('financial.pay');
@@ -54,6 +57,8 @@ Route::middleware('auth')->group(function () {
         Route::delete('/financial/{financialEntry}', [FinancialEntryController::class, 'destroy'])->name('financial.destroy');
         
         // Open Finance pessoal (Meu Pluggy) e conciliação
+        Route::get('/investments', [InvestmentController::class, 'index'])->name('investments.index');
+        Route::get('/prices', [PriceController::class, 'index'])->name('prices.index');
         Route::get('/bank', [BankController::class, 'index'])->name('bank.index');
         Route::post('/bank/connections', [BankController::class, 'storeConnection'])->name('bank.connections.store');
         Route::post('/bank/connections/{bankConnection}/sync', [BankController::class, 'sync'])

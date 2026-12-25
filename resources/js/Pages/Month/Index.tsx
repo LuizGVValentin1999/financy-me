@@ -1,3 +1,4 @@
+import MoneyInput from '@/Components/form-fields/MoneyInput';
 import PrimaryButton from '@/Components/PrimaryButton';
 import SectionCard from '@/Components/SectionCard';
 import StatCard from '@/Components/StatCard';
@@ -50,6 +51,28 @@ function monthLabel(month: string) {
     const [year, monthNumber] = month.split('-').map(Number);
     const label = monthFormatter.format(new Date(year, monthNumber - 1, 1));
     return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+function addDays(date: string, days: number) {
+    const [year, month, day] = date.split('-').map(Number);
+    const result = new Date(year, month - 1, day + days);
+    return `${result.getFullYear()}-${String(result.getMonth() + 1).padStart(2, '0')}-${String(result.getDate()).padStart(2, '0')}`;
+}
+
+function dueLabel(date: string, today: string) {
+    const [y1, m1, d1] = date.split('-').map(Number);
+    const [y2, m2, d2] = today.split('-').map(Number);
+    const diff = Math.round(
+        (new Date(y1, m1 - 1, d1).getTime() -
+            new Date(y2, m2 - 1, d2).getTime()) /
+            86_400_000,
+    );
+
+    if (diff < 0)
+        return diff === -1 ? 'Venceu ontem' : `Venceu há ${-diff} dias`;
+    if (diff === 0) return 'Vence hoje';
+    if (diff === 1) return 'Vence amanhã';
+    return `Vence em ${diff} dias`;
 }
 
 function signed(entry: Pick<MonthEntry, 'direction' | 'amount'>) {
@@ -109,7 +132,7 @@ export default function MonthIndex({
                 onStart: () => setBusy(true),
                 onFinish: () => setBusy(false),
                 onSuccess: (page) => {
-                    message.info(
+                    message.success(
                         (page.props as unknown as PageProps).flash?.success ??
                             'Pronto!',
                     );
@@ -128,7 +151,7 @@ export default function MonthIndex({
         createForm.post(route('financial.store'), {
             preserveScroll: true,
             onSuccess: () => {
-                message.info('Lançamento criado.');
+                message.success('Lançamento criado.');
                 createForm.reset();
                 setIsCreateOpen(false);
             },
@@ -137,6 +160,21 @@ export default function MonthIndex({
     };
 
     const projected = summary.projected_end_balance;
+
+    // O que precisa de atenção agora: atrasados e o que vence nos próximos 7 dias.
+    const dueLimit = addDays(summary.today, 7);
+    const dueSoon = summary.is_past
+        ? []
+        : [...summary.overdue, ...summary.upcoming]
+              .filter(
+                  (entry) =>
+                      entry.status === 'planned' &&
+                      entry.moved_at !== null &&
+                      entry.moved_at <= dueLimit,
+              )
+              .sort((a, b) =>
+                  (a.moved_at ?? '').localeCompare(b.moved_at ?? ''),
+              );
     const toPay =
         summary.overdue.filter((e) => e.direction === 'outflow').length +
         summary.upcoming.filter(
@@ -159,7 +197,7 @@ export default function MonthIndex({
                                     goTo(shiftMonth(summary.month, -1))
                                 }
                             />
-                            <h1 className="min-w-[220px] text-center text-3xl font-semibold text-slate-900 sm:text-4xl">
+                            <h1 className="min-w-0 flex-1 text-center text-2xl font-semibold leading-tight text-slate-900 sm:min-w-[220px] sm:flex-none sm:text-4xl">
                                 {monthLabel(summary.month)}
                             </h1>
                             <Button
@@ -225,7 +263,63 @@ export default function MonthIndex({
                     />
                 )}
 
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {dueSoon.length > 0 && (
+                    <section className="rounded-[24px] border border-amber-200 bg-amber-50/80 p-4 sm:p-5">
+                        <div className="flex items-baseline justify-between gap-3">
+                            <h2 className="text-lg font-semibold text-slate-900">
+                                Vence em breve
+                            </h2>
+                            <span className="text-xs font-semibold text-amber-700">
+                                próximos 7 dias
+                            </span>
+                        </div>
+                        <ul className="mt-3 space-y-2">
+                            {dueSoon.slice(0, 5).map((entry) => (
+                                <li
+                                    key={entry.id}
+                                    className="flex items-center gap-3 rounded-2xl bg-white px-3 py-2.5"
+                                >
+                                    <div className="min-w-0 flex-1">
+                                        <p className="truncate text-sm font-semibold text-slate-900">
+                                            {entry.description ||
+                                                'Sem descrição'}
+                                        </p>
+                                        <p
+                                            className={`text-xs ${entry.is_overdue ? 'font-semibold text-rose-600' : 'text-slate-500'}`}
+                                        >
+                                            {dueLabel(
+                                                entry.moved_at!,
+                                                summary.today,
+                                            )}
+                                        </p>
+                                    </div>
+                                    <span
+                                        className={`shrink-0 text-sm font-semibold ${entry.direction === 'outflow' ? 'text-rose-600' : 'text-emerald-600'}`}
+                                    >
+                                        {signed(entry)}
+                                    </span>
+                                    <Button
+                                        type="primary"
+                                        onClick={() => openPay(entry)}
+                                        className="shrink-0"
+                                    >
+                                        {entry.direction === 'inflow'
+                                            ? 'Recebi'
+                                            : 'Paguei'}
+                                    </Button>
+                                </li>
+                            ))}
+                        </ul>
+                        {dueSoon.length > 5 && (
+                            <p className="mt-2 text-xs text-slate-500">
+                                + {dueSoon.length - 5} na lista "A pagar e a
+                                receber".
+                            </p>
+                        )}
+                    </section>
+                )}
+
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
                     <StatCard
                         label="Saldo hoje"
                         value={formatCurrency(summary.balance_today)}
@@ -467,17 +561,12 @@ export default function MonthIndex({
                                 <span className="mb-1 block font-medium text-slate-700">
                                     Valor pago
                                 </span>
-                                <Input
-                                    type="number"
-                                    min="0.01"
-                                    step="0.01"
+                                <MoneyInput
                                     value={payForm.amount}
-                                    onChange={(event) =>
-                                        setPayForm({
-                                            ...payForm,
-                                            amount: event.target.value,
-                                        })
+                                    onChange={(amount) =>
+                                        setPayForm({ ...payForm, amount })
                                     }
+                                    className="ant-input block w-full rounded-2xl px-3 py-2"
                                 />
                             </label>
                         </div>

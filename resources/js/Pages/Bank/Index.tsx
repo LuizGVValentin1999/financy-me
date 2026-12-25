@@ -144,7 +144,7 @@ export default function BankIndex({
         onSuccess: (page: { props: unknown }) => {
             const props = page.props as PageProps;
             if (!props.flash?.error) {
-                message.info(successMessage(page, fallback));
+                message.success(successMessage(page, fallback));
             }
             onDone?.();
         },
@@ -160,7 +160,7 @@ export default function BankIndex({
             preserveScroll: true,
             onSuccess: (page) => {
                 if (!(page.props as PageProps).flash?.error) {
-                    message.info(successMessage(page, 'Banco conectado.'));
+                    message.success(successMessage(page, 'Banco conectado.'));
                 }
                 connectForm.reset();
                 setIsConnectOpen(false);
@@ -468,7 +468,7 @@ export default function BankIndex({
                         <p className="text-sm uppercase tracking-[0.28em] text-slate-400">
                             Open Finance
                         </p>
-                        <h1 className="mt-2 text-4xl font-semibold text-slate-900">
+                        <h1 className="mt-2 text-[1.75rem] font-semibold leading-tight text-slate-900 sm:text-4xl">
                             Traga o extrato do banco e concilie com seus
                             lançamentos.
                         </h1>

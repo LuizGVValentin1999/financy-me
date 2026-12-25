@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateFinancialEntryRequest;
 use App\Models\FinancialEntry;
 use App\Services\HouseDataVersion;
 use App\Support\LocalDate;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -55,6 +56,33 @@ class FinancialEntryController extends Controller
                     'description' => $entry->description,
                     'created_at' => $entry->created_at?->toDateString(),
                 ]),
+        ]);
+    }
+
+    /**
+     * Contas e categorias da casa para o lançamento rápido, que abre em
+     * qualquer página e por isso não recebe essas listas como props.
+     */
+    public function quickOptions(Request $request): JsonResponse
+    {
+        $house = $request->user()->getCurrentHouse();
+
+        return response()->json([
+            'accounts' => $house->accounts()
+                ->orderBy('name')
+                ->get(['id', 'code', 'name'])
+                ->map(fn ($account) => [
+                    'value' => (string) $account->id,
+                    'label' => "{$account->code} - {$account->name}",
+                ]),
+            'categories' => $house->categories()
+                ->orderBy('name')
+                ->get(['id', 'code', 'name'])
+                ->map(fn ($category) => [
+                    'value' => (string) $category->id,
+                    'label' => $category->name,
+                ]),
+            'today' => LocalDate::today()->toDateString(),
         ]);
     }
 

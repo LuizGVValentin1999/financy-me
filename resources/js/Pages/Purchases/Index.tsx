@@ -41,7 +41,7 @@ export default function PurchasesIndex({
         importForm.post(route('purchases.import-link'), {
             preserveScroll: true,
             onSuccess: () => {
-                message.info('Link de NFC-e importado com sucesso!');
+                message.success('Link de NFC-e importado com sucesso!');
                 importForm.setData('receipt_url', '');
                 setIsImportModalOpen(false);
             },
@@ -54,8 +54,10 @@ export default function PurchasesIndex({
             header={
                 <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
                     <div>
-                        <p className="text-sm uppercase tracking-[0.28em] text-slate-400">Compras</p>
-                        <h1 className="mt-2 text-3xl font-semibold text-slate-900 sm:text-4xl">
+                        <p className="text-sm uppercase tracking-[0.28em] text-slate-400">
+                            Compras
+                        </p>
+                        <h1 className="mt-2 text-[1.75rem] font-semibold leading-tight text-slate-900 sm:text-4xl">
                             Registre entradas no estoque.
                         </h1>
                     </div>
@@ -106,8 +108,12 @@ export default function PurchasesIndex({
                 receiptUrl={importForm.data.receipt_url}
                 receiptUrlError={importForm.errors.receipt_url}
                 processing={importForm.processing}
-                onReceiptUrlChange={(value) => importForm.setData('receipt_url', value)}
-                onQrCodeDetected={(value) => importForm.setData('receipt_url', value)}
+                onReceiptUrlChange={(value) =>
+                    importForm.setData('receipt_url', value)
+                }
+                onQrCodeDetected={(value) =>
+                    importForm.setData('receipt_url', value)
+                }
                 onSubmit={submitImport}
             />
 

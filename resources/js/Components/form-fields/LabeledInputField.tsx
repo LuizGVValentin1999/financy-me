@@ -1,5 +1,6 @@
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
+import MoneyInput from '@/Components/form-fields/MoneyInput';
 import { DatePicker } from 'antd';
 import dayjs from 'dayjs';
 
@@ -15,6 +16,7 @@ interface LabeledInputFieldProps {
     placeholder?: string;
     className?: string;
     disabled?: boolean;
+    autoFocus?: boolean;
 }
 
 export default function LabeledInputField({
@@ -29,10 +31,12 @@ export default function LabeledInputField({
     placeholder,
     className,
     disabled = false,
+    autoFocus = false,
 }: LabeledInputFieldProps) {
     if (type === 'date') {
         const parsedDate = value ? dayjs(value) : null;
-        const dateValue = parsedDate && parsedDate.isValid() ? parsedDate : null;
+        const dateValue =
+            parsedDate && parsedDate.isValid() ? parsedDate : null;
 
         return (
             <div>
@@ -40,12 +44,31 @@ export default function LabeledInputField({
                 <DatePicker
                     id={id}
                     value={dateValue}
-                    onChange={(date) => onChange(date ? date.format('YYYY-MM-DD') : '')}
+                    onChange={(date) =>
+                        onChange(date ? date.format('YYYY-MM-DD') : '')
+                    }
                     format="DD/MM/YYYY"
                     size="large"
                     className="mt-2 w-full"
                     style={{ width: '100%' }}
                     disabled={disabled}
+                />
+                <InputError message={error} className="mt-2" />
+            </div>
+        );
+    }
+
+    if (type === 'money') {
+        return (
+            <div>
+                <InputLabel htmlFor={id} value={label} />
+                <MoneyInput
+                    id={id}
+                    value={value}
+                    onChange={onChange}
+                    disabled={disabled}
+                    autoFocus={autoFocus}
+                    placeholder={placeholder}
                 />
                 <InputError message={error} className="mt-2" />
             </div>
@@ -58,6 +81,8 @@ export default function LabeledInputField({
             <input
                 id={id}
                 type={type}
+                inputMode={type === 'number' ? 'decimal' : undefined}
+                autoFocus={autoFocus}
                 min={min}
                 step={step}
                 value={value}

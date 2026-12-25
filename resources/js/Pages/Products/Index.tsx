@@ -1,6 +1,5 @@
 import DangerButton from '@/Components/DangerButton';
 import PrimaryButton from '@/Components/PrimaryButton';
-import ResponsiveDataTable from '@/Components/ResponsiveDataTable';
 import {
     ResponsiveCard,
     ResponsiveCardField,
@@ -9,35 +8,47 @@ import {
     ResponsiveCardPill,
     ResponsiveCardPills,
 } from '@/Components/responsive-table/ResponsiveCard';
+import ResponsiveDataTable from '@/Components/ResponsiveDataTable';
 import SectionCard from '@/Components/SectionCard';
 import TableTextFilterDropdown from '@/Components/TableTextFilterDropdown';
 import { useAntdApp } from '@/hooks/useAntdApp';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import ProductModal from '@/Pages/Products/components/ProductModal';
-import type { ProductRow, ProductsPageProps, ProductTableRecord } from '@/Pages/Products/types';
 import { formatCurrency, formatDate, formatQuantity } from '@/lib/format';
+import ProductModal from '@/Pages/Products/components/ProductModal';
+import type {
+    ProductRow,
+    ProductsPageProps,
+    ProductTableRecord,
+} from '@/Pages/Products/types';
 import { PageProps } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
 import { Button, Checkbox, Select, Space, Tag } from 'antd';
 import type { ColumnsType, FilterDropdownProps } from 'antd/es/table/interface';
 import { FormEvent, Key, useState } from 'react';
 
-export default function ProductsIndex({ categories, units, products }: ProductsPageProps) {
+export default function ProductsIndex({
+    categories,
+    units,
+    products,
+}: ProductsPageProps) {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-    const [editingProduct, setEditingProduct] = useState<ProductRow | null>(null);
+    const [editingProduct, setEditingProduct] = useState<ProductRow | null>(
+        null,
+    );
     const [selectedRowKeys, setSelectedRowKeys] = useState<Key[]>([]);
     const { message, modal } = useAntdApp();
 
-    const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
-        category_id: '',
-        name: '',
-        brand: '',
-        sku: '',
-        unit: units[0]?.value ?? 'un',
-        type: 'stockable',
-        minimum_stock: '0',
-        notes: '',
-    });
+    const { data, setData, post, processing, errors, reset, clearErrors } =
+        useForm({
+            category_id: '',
+            name: '',
+            brand: '',
+            sku: '',
+            unit: units[0]?.value ?? 'un',
+            type: 'stockable',
+            minimum_stock: '0',
+            notes: '',
+        });
 
     const {
         data: editData,
@@ -70,7 +81,7 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
         post(route('products.store'), {
             preserveScroll: true,
             onSuccess: () => {
-                message.info('Produto criado com sucesso!');
+                message.success('Produto criado com sucesso!');
                 reset();
                 setIsCreateModalOpen(false);
             },
@@ -109,7 +120,7 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
         patch(route('products.update', editingProduct.id), {
             preserveScroll: true,
             onSuccess: () => {
-                message.info('Produto atualizado com sucesso!');
+                message.success('Produto atualizado com sucesso!');
                 closeEditModal();
             },
             onError: () => message.error('Erro ao atualizar produto'),
@@ -135,7 +146,7 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
                             return;
                         }
 
-                        message.info('Produto excluído com sucesso!');
+                        message.success('Produto excluído com sucesso!');
                         closeEditModal();
                     },
                     onError: () => message.error('Erro ao excluir produto'),
@@ -153,7 +164,10 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
 
         modal.confirm({
             title: 'Confirmar exclusão',
-            content: total === 1 ? 'Excluir 1 produto selecionado?' : `Excluir ${total} produtos selecionados?`,
+            content:
+                total === 1
+                    ? 'Excluir 1 produto selecionado?'
+                    : `Excluir ${total} produtos selecionados?`,
             okText: 'Sim',
             cancelText: 'Não',
             onOk: () => {
@@ -166,7 +180,9 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
                             return;
                         }
 
-                        message.info(`${selectedRowKeys.length} produtos excluídos com sucesso!`);
+                        message.success(
+                            `${selectedRowKeys.length} produtos excluídos com sucesso!`,
+                        );
                         setSelectedRowKeys([]);
                     },
                     onError: () => message.error('Erro ao excluir produtos'),
@@ -179,7 +195,12 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
         dataIndex: keyof ProductRow,
         placeholder: string,
     ): ColumnsType<ProductTableRecord>[number] => ({
-        filterDropdown: ({ selectedKeys, setSelectedKeys, confirm, clearFilters }: FilterDropdownProps) => (
+        filterDropdown: ({
+            selectedKeys,
+            setSelectedKeys,
+            confirm,
+            clearFilters,
+        }: FilterDropdownProps) => (
             <TableTextFilterDropdown
                 selectedKeys={selectedKeys}
                 setSelectedKeys={setSelectedKeys}
@@ -207,8 +228,13 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
             sorter: (a, b) => a.name.localeCompare(b.name),
             render: (_: unknown, record) => (
                 <div>
-                    <p className="font-semibold text-slate-900">{record.name}</p>
-                    <p className="mt-1 text-slate-500">{record.brand || 'Sem marca'}{record.sku ? ` • ${record.sku}` : ''}</p>
+                    <p className="font-semibold text-slate-900">
+                        {record.name}
+                    </p>
+                    <p className="mt-1 text-slate-500">
+                        {record.brand || 'Sem marca'}
+                        {record.sku ? ` • ${record.sku}` : ''}
+                    </p>
                 </div>
             ),
             ...getTextFilter('name', 'Filtrar por produto'),
@@ -217,19 +243,40 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
             title: 'Categoria',
             dataIndex: 'category',
             key: 'category',
-            render: (_: unknown, record) => (record.category ? <Tag color="cyan">{record.category.name}</Tag> : '--'),
-            filterDropdown: ({ selectedKeys, setSelectedKeys, confirm, clearFilters }: FilterDropdownProps) => (
+            render: (_: unknown, record) =>
+                record.category ? (
+                    <Tag color="cyan">{record.category.name}</Tag>
+                ) : (
+                    '--'
+                ),
+            filterDropdown: ({
+                selectedKeys,
+                setSelectedKeys,
+                confirm,
+                clearFilters,
+            }: FilterDropdownProps) => (
                 <div className="w-56 p-3">
                     <Select
                         value={String(selectedKeys[0] ?? '') || undefined}
                         placeholder="Filtrar categoria"
                         className="w-full"
-                        onChange={(value: string | undefined) => setSelectedKeys(value ? [value] : [])}
-                        options={categories.map((category) => ({ value: category.name, label: category.name }))}
+                        onChange={(value: string | undefined) =>
+                            setSelectedKeys(value ? [value] : [])
+                        }
+                        options={categories.map((category) => ({
+                            value: category.name,
+                            label: category.name,
+                        }))}
                         allowClear
                     />
                     <Space className="mt-3">
-                        <Button type="primary" size="small" onClick={() => confirm()}>Aplicar</Button>
+                        <Button
+                            type="primary"
+                            size="small"
+                            onClick={() => confirm()}
+                        >
+                            Aplicar
+                        </Button>
                         <Button
                             size="small"
                             onClick={() => {
@@ -242,7 +289,8 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
                     </Space>
                 </div>
             ),
-            onFilter: (value: Key | boolean, record: ProductTableRecord) => String(record.category?.name ?? '') === String(value),
+            onFilter: (value: Key | boolean, record: ProductTableRecord) =>
+                String(record.category?.name ?? '') === String(value),
         },
         {
             title: 'Unidade',
@@ -271,7 +319,8 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
                 { text: 'Estocável', value: 'stockable' },
                 { text: 'Não estocável', value: 'non_stockable' },
             ],
-            onFilter: (value: Key | boolean, record: ProductTableRecord) => record.type === String(value),
+            onFilter: (value: Key | boolean, record: ProductTableRecord) =>
+                record.type === String(value),
         },
         {
             title: 'Estoque',
@@ -280,7 +329,9 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
             align: 'right',
             sorter: (a, b) => a.current_stock - b.current_stock,
             render: (_: unknown, record) => (
-                <span className={`font-semibold ${record.current_stock <= record.minimum_stock ? 'text-[#be3d2a]' : 'text-slate-900'}`}>
+                <span
+                    className={`font-semibold ${record.current_stock <= record.minimum_stock ? 'text-[#be3d2a]' : 'text-slate-900'}`}
+                >
                     {formatQuantity(record.current_stock)} {record.unit}
                 </span>
             ),
@@ -291,7 +342,8 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
             key: 'minimum_stock',
             align: 'right',
             sorter: (a, b) => a.minimum_stock - b.minimum_stock,
-            render: (_: unknown, record) => `${formatQuantity(record.minimum_stock)} ${record.unit}`,
+            render: (_: unknown, record) =>
+                `${formatQuantity(record.minimum_stock)} ${record.unit}`,
         },
         {
             title: 'Total gasto',
@@ -305,7 +357,10 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
             title: 'Última compra',
             dataIndex: 'last_purchase_at',
             key: 'last_purchase_at',
-            sorter: (a, b) => String(a.last_purchase_at ?? '').localeCompare(String(b.last_purchase_at ?? '')),
+            sorter: (a, b) =>
+                String(a.last_purchase_at ?? '').localeCompare(
+                    String(b.last_purchase_at ?? ''),
+                ),
             render: (value: string | null) => formatDate(value),
         },
         {
@@ -323,8 +378,12 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
             header={
                 <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
                     <div>
-                        <p className="text-sm uppercase tracking-[0.28em] text-slate-400">Produtos</p>
-                        <h1 className="mt-2 text-4xl font-semibold text-slate-900">Cadastre o que entra no estoque.</h1>
+                        <p className="text-sm uppercase tracking-[0.28em] text-slate-400">
+                            Produtos
+                        </p>
+                        <h1 className="mt-2 text-[1.75rem] font-semibold leading-tight text-slate-900 sm:text-4xl">
+                            Cadastre o que entra no estoque.
+                        </h1>
                     </div>
                     <PrimaryButton
                         type="button"
@@ -343,7 +402,10 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
                 description={`${products.length} itens no catálogo atual.`}
                 actions={
                     selectedRowKeys.length > 0 ? (
-                        <DangerButton type="button" onClick={deleteSelectedProducts}>
+                        <DangerButton
+                            type="button"
+                            onClick={deleteSelectedProducts}
+                        >
                             Excluir selecionados ({selectedRowKeys.length})
                         </DangerButton>
                     ) : null
@@ -355,7 +417,13 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
                     dataSource={dataSource}
                     searchEnabled
                     searchPlaceholder="Buscar por produto, marca, SKU, categoria ou observações"
-                    searchFields={['name', 'brand', 'sku', 'category.name', 'notes']}
+                    searchFields={[
+                        'name',
+                        'brand',
+                        'sku',
+                        'category.name',
+                        'notes',
+                    ]}
                     rowSelection={{
                         selectedRowKeys,
                         onChange: (keys) => setSelectedRowKeys(keys),
@@ -365,7 +433,8 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
                         pageSize: 12,
                         showSizeChanger: true,
                         pageSizeOptions: [12, 24, 48],
-                        showTotal: (total, range) => `${range[0]}-${range[1]} de ${total} produtos`,
+                        showTotal: (total, range) =>
+                            `${range[0]}-${range[1]} de ${total} produtos`,
                     }}
                     size="middle"
                     scroll={{ x: 1200 }}
@@ -385,8 +454,11 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
                     })}
                     mobileRenderCard={(record, mobileMeta) => {
                         const typeLabel =
-                            record.type === 'stockable' ? 'Estocável' : 'Não estocável';
-                        const lowStock = record.current_stock <= record.minimum_stock;
+                            record.type === 'stockable'
+                                ? 'Estocável'
+                                : 'Não estocável';
+                        const lowStock =
+                            record.current_stock <= record.minimum_stock;
 
                         return (
                             <ResponsiveCard key={record.key}>
@@ -394,7 +466,9 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
                                     <Checkbox
                                         checked={mobileMeta.isSelected}
                                         onChange={(event) =>
-                                            mobileMeta.toggleSelected(event.target.checked)
+                                            mobileMeta.toggleSelected(
+                                                event.target.checked,
+                                            )
                                         }
                                     />
 
@@ -408,24 +482,36 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
                                             subtitle={`${record.brand || 'Sem marca'}${record.sku ? ` • ${record.sku}` : ''}`}
                                             trailing={
                                                 <span className="rounded-full bg-slate-900 px-3 py-1 text-sm font-semibold text-white">
-                                                    {formatCurrency(record.total_spent)}
+                                                    {formatCurrency(
+                                                        record.total_spent,
+                                                    )}
                                                 </span>
                                             }
                                         />
 
                                         <ResponsiveCardPills>
                                             <ResponsiveCardPill tone="warm">
-                                                {record.category?.name ?? 'Sem categoria'}
+                                                {record.category?.name ??
+                                                    'Sem categoria'}
                                             </ResponsiveCardPill>
-                                            <ResponsiveCardPill>{typeLabel}</ResponsiveCardPill>
+                                            <ResponsiveCardPill>
+                                                {typeLabel}
+                                            </ResponsiveCardPill>
                                         </ResponsiveCardPills>
 
                                         <ResponsiveCardFields columns={2}>
-                                            <ResponsiveCardField label="Unidade:" value={record.unit} />
+                                            <ResponsiveCardField
+                                                label="Unidade:"
+                                                value={record.unit}
+                                            />
                                             <ResponsiveCardField
                                                 label="Estoque:"
                                                 value={`${formatQuantity(record.current_stock)} ${record.unit}`}
-                                                tone={lowStock ? 'danger' : 'default'}
+                                                tone={
+                                                    lowStock
+                                                        ? 'danger'
+                                                        : 'default'
+                                                }
                                             />
                                             <ResponsiveCardField
                                                 label="Mínimo:"
@@ -433,13 +519,17 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
                                             />
                                             <ResponsiveCardField
                                                 label="Última compra:"
-                                                value={formatDate(record.last_purchase_at)}
+                                                value={formatDate(
+                                                    record.last_purchase_at,
+                                                )}
                                             />
-                                            <ResponsiveCardField
-                                                label="Observações:"
-                                                value={record.notes || 'Sem observações.'}
-                                                colSpan={2}
-                                            />
+                                            {record.notes ? (
+                                                <ResponsiveCardField
+                                                    label="Observações:"
+                                                    value={record.notes}
+                                                    colSpan={2}
+                                                />
+                                            ) : null}
                                         </ResponsiveCardFields>
                                     </button>
                                 </div>
@@ -456,7 +546,9 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
                 processing={editProcessing}
                 data={editData}
                 errors={editErrors}
-                onFieldChange={(field, value) => setEditData(field as keyof typeof editData, value as never)}
+                onFieldChange={(field, value) =>
+                    setEditData(field as keyof typeof editData, value as never)
+                }
                 title="Editar produto"
                 description="Ajuste os dados do produto sem perder o histórico de compras."
                 saveLabel="Salvar alterações"
@@ -473,7 +565,9 @@ export default function ProductsIndex({ categories, units, products }: ProductsP
                 processing={processing}
                 data={data}
                 errors={errors}
-                onFieldChange={(field, value) => setData(field as keyof typeof data, value as never)}
+                onFieldChange={(field, value) =>
+                    setData(field as keyof typeof data, value as never)
+                }
                 title="Novo produto"
                 description="Estoque inicial fica em zero e passa a crescer conforme você registra compras."
                 saveLabel="Criar produto"
